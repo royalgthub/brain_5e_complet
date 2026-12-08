@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e1e38">
+    <title>Brain 5e Complet - Portail Éducatif & Arcade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --portal-bg: #1c1c36;
+            --portal-surface: #252547;
+            --portal-card: #2c2c54;
+            --portal-accent: #6c63ff;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #8b85f7 0%, #6d66e8 50%, #5850d6 100%);
+            min-height: 100vh;
+            user-select: none;
+            overflow-x: hidden;
+            transition: background 0.4s ease;
+        }
+        h1, h2, h3, .font-arcade {
+            font-family: 'Fredoka', sans-serif;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.94); opacity: 0; }
+            70% { transform: scale(1.01); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(108, 99, 255, 0.5); }
+            50% { box-shadow: 0 0 0 12px rgba(108, 99, 255, 0); }
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-35px) scale(1.2); opacity: 0; }
+        }
+        @keyframes floatIdle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes goldShimmer {
+            0%, 100% { text-shadow: 0 0 8px rgba(251, 191, 36, 0.65); }
+            50% { text-shadow: 0 0 16px rgba(251, 191, 36, 1); }
+        }
+        .vip-gold-text {
+            color: #fde047 !important;
+            animation: goldShimmer 2.2s infinite ease-in-out;
+        }
+        .portal-shell {
+            background: var(--portal-bg);
+            box-shadow: 0 32px 80px -15px rgba(13, 12, 34, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+            transition: background 0.35s ease;
+        }
+        .portal-panel {
+            background: var(--portal-surface);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            transition: background 0.35s ease;
+        }
+        .portal-card {
+            background: var(--portal-card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .portal-card:hover {
+            transform: translateY(-4px);
+            filter: brightness(1.12);
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 16px 32px -10px rgba(10, 10, 28, 0.6);
+        }
+        .animate-float-idle { animation: floatIdle 3.2s ease-in-out infinite; }
+        .animate-pop-in { animation: popIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+        .animate-pulse-glow { animation: pulseGlow 2s infinite; }
+        .floating-score {
+            position: absolute;
+            pointer-events: none;
+            animation: floatUp 0.85s ease-out forwards;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            z-index: 50;
+        }
+        .btn-arcade {
+            transition: all 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+            border-bottom-width: 3px;
+        }
+        .btn-arcade:hover:not(:disabled) { transform: translateY(-2px); }
+        .btn-arcade:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; }
+        .timer-bar { transition: width 0.1s linear, background-color 0.3s ease; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-thumb { background: #43437a; border-radius: 9999px; }
+    </style>
+</head>
+<body class="text-slate-100 flex flex-col items-center justify-center p-2 sm:p-5">
+
+    <!-- =====================================================================
+         ÉCRAN DE CONNEXION / INSCRIPTION
+         ===================================================================== -->
+    <div id="auth-screen" class="w-full max-w-md portal-shell rounded-[28px] p-6 sm:p-8 relative z-20 animate-pop-in">
+        <div class="text-center mb-6">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-3xl text-white shadow-lg shadow-indigo-500/30 border border-white/20 mb-3">
+                <i class="fas fa-gamepad"></i>
+            </div>
+            <h1 class="font-arcade text-2xl sm:text-3xl font-bold text-white">
+                Brain<span class="text-indigo-400">5e</span> Portail
+            </h1>
+            <p class="text-xs text-slate-300 mt-1">Connecte-toi ou crée un compte élève pour sauvegarder ta progression.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-black/30 border border-white/10 mb-5">
+            <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">
+                Se connecter
+            </button>
+            <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">
+                Créer un compte
+            </button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5 text-xs">
+            <div id="auth-name-group" class="hidden">
+                <label for="auth-display-name" class="block font-bold uppercase tracking-wider text-slate-300 mb-1">Prénom ou pseudo affiché</label>
+                <input id="auth-display-name" type="text" maxlength="20" placeholder="Ex: Lucas 5e" class="w-full px-3.5 py-2.5 rounded-xl bg-[#141428] border border-white/15 focus:border-indigo-400 focus:outline-none text-sm text-white">
+            </div>
+
+            <div>
+                <label for="auth-username" class="block font-bold uppercase tracking-wider text-slate-300 mb-1">Identifiant de connexion</label>
+                <input id="auth-username" type="text" required maxlength="24" placeholder="Ex: royal ou dani" class="w-full px-3.5 py-2.5 rounded-xl bg-[#141428] border border-white/15 focus:border-indigo-400 focus:outline-none text-sm text-white">
+            </div>
+
+            <div>
+                <label for="auth-password" class="block font-bold uppercase tracking-wider text-slate-300 mb-1">Mot de passe</label>
+                <input id="auth-password" type="password" required maxlength="40" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-[#141428] border border-white/15 focus:border-indigo-400 focus:outline-none text-sm text-white">
+            </div>
+
+            <p id="auth-error-msg" class="hidden text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-400/35 px-3 py-2 rounded-xl"></p>
+
+            <button type="submit" id="auth-submit-btn" class="btn-arcade w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-arcade font-bold text-sm border-b-indigo-800 shadow-lg">
+                Entrer sur le portail
+            </button>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-white/10">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 text-center">Comptes démo élèves (1 clic)</div>
+            <div class="grid grid-cols-2 gap-2 mb-3">
+                <button type="button" onclick="quickLoginDemo('royal', 'royal123')" class="py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-amber-300 transition flex items-center justify-center gap-1.5">
+                    <span>🦁</span>
+                    <span>Démo Royal</span>
+                </button>
+                <button type="button" onclick="quickLoginDemo('dani', 'dani123')" class="py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-sky-300 transition flex items-center justify-center gap-1.5">
+                    <span>🦊</span>
+                    <span>Démo Dani</span>
+                </button>
+            </div>
+            <button type="button" onclick="enterGuestMode()" class="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-xs font-semibold transition">
+                Continuer en mode invité (sans compte)
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         FENÊTRE PRINCIPALE DU PORTAIL
+         ===================================================================== -->
+    <div id="app" class="hidden w-full max-w-[1340px] portal-shell rounded-[28px] overflow-hidden relative z-10 flex-col">
+
+        <header id="portal-header" class="bg-black/25 border-b border-white/10 px-4 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="returnToMenu()">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-lg shadow-lg shadow-indigo-500/30 border border-white/20">
+                    <i class="fas fa-gamepad text-white"></i>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="font-arcade text-lg sm:text-xl font-bold tracking-tight text-white">
+                        Brain<span class="text-indigo-400">5e</span>
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 font-arcade font-bold text-[11px]">
+                        PORTAIL
+                    </span>
+                    <span id="superadmin-header-badge" class="hidden px-2 py-0.5 rounded-md bg-rose-500/25 text-rose-300 border border-rose-400/40 font-arcade font-bold text-[11px]">
+                        🛡️ SUPER ADMIN
+                    </span>
+                    <span id="admin-header-badge" class="hidden px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-300 border border-amber-400/40 font-arcade font-bold text-[11px]">
+                        👑 ADMIN
+                    </span>
+                </div>
+            </div>
+
+            <nav id="main-tabs" class="flex items-center gap-1 sm:gap-1.5 flex-wrap order-3 lg:order-2 w-full lg:w-auto justify-center border-t lg:border-t-0 border-white/5 pt-2.5 lg:pt-0">
+                <button id="tab-play" onclick="switchTab('play')" class="nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600/30 border border-indigo-400/40 transition flex items-center gap-1.5">
+                    <i class="fas fa-compass text-indigo-400"></i>
+                    <span>Accueil</span>
+                </button>
+                <button id="tab-minigames" onclick="switchTab('minigames')" class="nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center gap-1.5">
+                    <i class="fas fa-joystick text-emerald-400"></i>
+                    <span>Mini-Jeux</span>
+                </button>
+                <button id="tab-shop" onclick="switchTab('shop')" class="nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center gap-1.5">
+                    <i class="fas fa-store text-amber-400"></i>
+                    <span>Boutique</span>
+                </button>
+                <button id="tab-review" onclick="switchTab('review')" class="nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center gap-1.5">
+                    <i class="fas fa-book-open text-teal-400"></i>
+                    <span>Révision</span>
+                </button>
+                <button id="tab-friends" onclick="switchTab('friends')" class="nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center gap-1.5 relative">
+                    <i class="fas fa-user-group text-sky-400"></i>
+                    <span>Amis</span>
+                    <span id="friends-notif-badge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-tight">0</span>
+                </button>
+                <button id="tab-account" onclick="switchTab('account')" class="nav-tab px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white hover:bg-white/5 transition flex items-center gap-1.5">
+                    <i class="fas fa-user-astronaut text-pink-400"></i>
+                    <span>Compte</span>
+                </button>
+                <button id="tab-admin" onclick="switchTab('admin')" class="nav-tab hidden px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 transition flex items-center gap-1.5">
+                    <i class="fas fa-crown text-amber-400"></i>
+                    <span>Admin</span>
+                </button>
+                <button id="tab-superadmin" onclick="switchTab('superadmin')" class="nav-tab hidden px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-rose-200 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/45 transition flex items-center gap-1.5">
+                    <i class="fas fa-shield-halved text-rose-400"></i>
+                    <span>Super Admin</span>
+                </button>
+            </nav>
+
+            <div class="flex items-center gap-2 sm:gap-2.5 order-2 lg:order-3">
+                <button type="button" onclick="openCodeModal()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-xs border border-amber-400/35 transition flex items-center gap-1.5" title="Entrer le code secret">
+                    <i class="fas fa-key"></i>
+                    <span>Code</span>
+                </button>
+
+                <button type="button" onclick="switchTab('shop')" class="bg-[#252547] hover:bg-[#2f2f5a] px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-300 border border-amber-400/20 transition">
+                    <span>🪙</span>
+                    <span id="header-coins">0</span>
+                </button>
+
+                <div class="bg-[#252547] px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-xs sm:text-sm font-bold text-indigo-300 border border-white/10">
+                    <i class="fas fa-trophy text-amber-400"></i>
+                    <span id="header-highscore">0</span>
+                </div>
+
+                <button type="button" id="mute-btn" onclick="toggleMute()" class="w-9 h-9 rounded-xl bg-[#252547] hover:bg-[#323261] flex items-center justify-center transition border border-white/10">
+                    <i id="mute-icon" class="fas fa-volume-up text-sm text-slate-200"></i>
+                </button>
+
+                <button type="button" onclick="switchTab('account')" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-[#252547] hover:bg-[#323261] border border-white/10 transition">
+                    <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-sm">
+                        <span id="mascot-face-header">🦁</span>
+                    </div>
+                    <span id="header-username" class="hidden md:inline text-xs font-bold text-slate-200 max-w-[110px] truncate">Élève 5e</span>
+                </button>
+            </div>
+        </header>
+
+        <div id="pinned-announcement-bar" class="hidden bg-gradient-to-r from-amber-500/25 via-orange-500/25 to-amber-500/25 border-b border-amber-400/40 px-4 sm:px-7 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-amber-200">
+                <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-arcade text-[11px] uppercase shrink-0">📢 Annonce</span>
+                <span id="pinned-announcement-text"></span>
+            </div>
+            <button type="button" id="pinned-announcement-close" onclick="adminClearAnnouncement()" class="hidden text-xs text-amber-200 hover:text-white px-2 py-1 rounded-lg bg-black/25">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <!-- =====================================================================
+             ÉCRAN 1 : ACCUEIL PORTAIL (3 COLONNES)
+             ===================================================================== -->
+        <main id="screen-menu" class="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 animate-pop-in">
+            <aside class="lg:col-span-3 flex flex-col gap-4 order-2 lg:order-1">
+                <div class="portal-panel rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fas fa-sliders text-indigo-400 text-xs"></i>
+                            <span>Filtrer les modes</span>
+                        </h3>
+                        <span class="text-[11px] font-semibold text-slate-400">11 modes</span>
+                    </div>
+                    <div class="space-y-2 text-xs">
+                        <button type="button" onclick="setPortalFilter('all')" id="filter-btn-all" class="portal-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-indigo-600/25 border border-indigo-400/40 text-white font-semibold transition">
+                            <span class="flex items-center gap-2">
+                                <span class="w-3.5 h-3.5 rounded-full bg-sky-400 flex items-center justify-center text-[9px] text-slate-900"><i class="fas fa-check"></i></span>
+                                Tous les modes
+                            </span>
+                            <span class="text-slate-300 font-bold">11</span>
+                        </button>
+                        <button type="button" onclick="setPortalFilter('special')" id="filter-btn-special" class="portal-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-transparent text-slate-300 font-medium transition">
+                            <span class="flex items-center gap-2">
+                                <span class="w-3.5 h-3.5 rounded-full border border-slate-500"></span>
+                                Défis & Quiz
+                            </span>
+                            <span class="text-slate-400">3</span>
+                        </button>
+                        <button type="button" onclick="setPortalFilter('sciences')" id="filter-btn-sciences" class="portal-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-transparent text-slate-300 font-medium transition">
+                            <span class="flex items-center gap-2">
+                                <span class="w-3.5 h-3.5 rounded-full border border-slate-500"></span>
+                                Pôle Sciences
+                            </span>
+                            <span class="text-slate-400">3</span>
+                        </button>
+                        <button type="button" onclick="setPortalFilter('lettres')" id="filter-btn-lettres" class="portal-filter-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-transparent text-slate-300 font-medium transition">
+                            <span class="flex items-center gap-2">
+                                <span class="w-3.5 h-3.5 rounded-full border border-slate-500"></span>
+                                Lettres & Langues
+                            </span>
+                            <span class="text-slate-400">5</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 mt-3.5 pt-3 border-t border-white/10">
+                        <button type="button" onclick="resetPortalFilters()" class="py-1.5 rounded-full bg-[#32325d] hover:bg-[#3d3d70] text-slate-300 text-xs font-bold transition">Reset</button>
+                        <button type="button" onclick="startGame('arcade')" class="py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-600/30 transition">Jouer 60s</button>
+                    </div>
+                </div>
+
+                <div class="portal-panel rounded-2xl p-4 flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-3">
+                            <i class="fas fa-star text-amber-400 text-xs"></i>
+                            <span>Matières Favorites</span>
+                        </h3>
+                        <div class="space-y-1.5 text-xs">
+                            <button type="button" onclick="startGame('english')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-white/5 transition group">
+                                <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-violet-500/20 text-violet-400 flex items-center justify-center"><i class="fas fa-language"></i></span><span class="font-semibold text-slate-200 group-hover:text-white">Anglais 5e</span></span>
+                                <span id="side-best-english" class="text-[11px] font-bold text-slate-400">0</span>
+                            </button>
+                            <button type="button" onclick="startGame('history')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-white/5 transition group">
+                                <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center"><i class="fas fa-mosque"></i></span><span class="font-semibold text-slate-200 group-hover:text-white">Histoire 5e</span></span>
+                                <span id="side-best-history" class="text-[11px] font-bold text-slate-400">0</span>
+                            </button>
+                            <button type="button" onclick="startGame('geography')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-white/5 transition group">
+                                <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-teal-500/20 text-teal-400 flex items-center justify-center"><i class="fas fa-earth-africa"></i></span><span class="font-semibold text-slate-200 group-hover:text-white">Géographie</span></span>
+                                <span id="side-best-geography" class="text-[11px] font-bold text-slate-400">0</span>
+                            </button>
+                            <button type="button" onclick="startGame('math')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-white/5 transition group">
+                                <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fas fa-calculator"></i></span><span class="font-semibold text-slate-200 group-hover:text-white">Mathématiques</span></span>
+                                <span id="side-best-math" class="text-[11px] font-bold text-slate-400">0</span>
+                            </button>
+                            <button type="button" onclick="startGame('french')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-white/5 transition group">
+                                <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-fuchsia-500/20 text-fuchsia-400 flex items-center justify-center"><i class="fas fa-feather-pointed"></i></span><span class="font-semibold text-slate-200 group-hover:text-white">Français</span></span>
+                                <span id="side-best-french" class="text-[11px] font-bold text-slate-400">0</span>
+                            </button>
+                            <button type="button" onclick="startGame('svt')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-white/5 transition group">
+                                <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-lime-500/20 text-lime-400 flex items-center justify-center"><i class="fas fa-seedling"></i></span><span class="font-semibold text-slate-200 group-hover:text-white">SVT</span></span>
+                                <span id="side-best-svt" class="text-[11px] font-bold text-slate-400">0</span>
+                            </button>
+                            <button type="button" onclick="startGame('physics')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-white/5 transition group">
+                                <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center"><i class="fas fa-flask"></i></span><span class="font-semibold text-slate-200 group-hover:text-white">Physique-Chimie</span></span>
+                                <span id="side-best-physics" class="text-[11px] font-bold text-slate-400">0</span>
+                            </button>
+                            <button type="button" onclick="startGame('ecm')" class="w-full flex items-center justify-between p-2 rounded-xl hover:bg-white/5 transition group">
+                                <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-yellow-500/20 text-yellow-400 flex items-center justify-center"><i class="fas fa-scale-balanced"></i></span><span class="font-semibold text-slate-200 group-hover:text-white">ECM / Civisme</span></span>
+                                <span id="side-best-ecm" class="text-[11px] font-bold text-slate-400">0</span>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="switchTab('shop')" class="mt-4 w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold flex items-center justify-between shadow-md transition">
+                        <span>Personnaliser Mascotte</span>
+                        <span class="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center"><i class="fas fa-wand-magic-sparkles text-[11px]"></i></span>
+                    </button>
+                </div>
+            </aside>
+
+            <div class="lg:col-span-6 flex flex-col gap-5 order-1 lg:order-2">
+                <div class="rounded-2xl bg-gradient-to-r from-[#2e2b5f] via-[#3c347a] to-[#233966] border border-indigo-400/25 p-5 sm:p-6 relative overflow-hidden shadow-xl">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10">
+                        <div class="max-w-sm text-center sm:text-left">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider mb-2 border border-amber-400/30">
+                                Programme 5e • Quiz & Arcade
+                            </span>
+                            <h2 class="text-xl sm:text-2xl font-bold text-white leading-tight">
+                                Révise & <span class="text-amber-400">Gagne des 🪙</span>
+                            </h2>
+                            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                                Entraîne-toi en Anglais 5e, Histoire-Géo, Maths, Sciences et ECM puis débloque des mascottes et fonds !
+                            </p>
+                            <div class="mt-4 flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                                <button type="button" onclick="startGame('english')" class="px-4 py-1.5 rounded-full bg-violet-500 hover:bg-violet-400 text-white font-bold text-xs shadow-lg transition flex items-center gap-1.5">
+                                    <i class="fas fa-language text-xs"></i>
+                                    <span>Quiz Anglais 5e</span>
+                                </button>
+                                <button type="button" onclick="startGame('arcade')" class="px-4 py-1.5 rounded-full bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs shadow-lg transition flex items-center gap-1.5">
+                                    <i class="fas fa-play text-[10px]"></i>
+                                    <span>Chrono 60s</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center shrink-0">
+                            <div class="w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md border-2 border-indigo-300/40 shadow-2xl flex items-center justify-center text-5xl relative animate-float-idle">
+                                <span id="mascot-face-menu">🦁</span>
+                                <span id="mascot-hat-menu" class="hidden absolute -top-3 right-1 text-2xl">🎓</span>
+                                <span id="mascot-badge-menu" class="hidden absolute -bottom-2 -right-2 text-lg bg-[#1c1c36] rounded-full px-1.5 border border-white/20">⚡</span>
+                            </div>
+                            <span id="menu-username" class="mt-2 text-[11px] font-bold text-indigo-200 bg-black/25 px-2.5 py-0.5 rounded-full">Élève de 5e</span>
+                            <span id="menu-vip-title" class="hidden mt-1 text-[10px] font-extrabold text-amber-300 uppercase tracking-wider"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div class="flex items-baseline gap-2">
+                        <h3 class="text-lg font-bold text-white">Modes & Matières</h3>
+                        <span id="portal-count-label" class="text-xs text-slate-400">(11 disponibles)</span>
+                    </div>
+                    <div class="relative w-full sm:w-56">
+                        <input id="portal-search-input" oninput="filterPortalCards()" type="text" placeholder="Rechercher..." class="w-full pl-3.5 pr-8 py-1.5 rounded-xl bg-[#252547] border border-white/10 focus:border-indigo-400 focus:outline-none text-xs text-white placeholder-slate-400">
+                        <i class="fas fa-search text-slate-400 text-xs absolute right-3 top-1/2 -translate-y-1/2"></i>
+                    </div>
+                </div>
+
+                <div id="portal-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                    <div data-group="lettres" data-keywords="anglais english grammar vocabulary preterit verbes" onclick="startGame('english')" class="portal-game-card portal-card rounded-2xl p-3 cursor-pointer flex flex-col justify-between border-violet-400/40">
+                        <div>
+                            <div class="h-24 rounded-xl bg-gradient-to-br from-violet-500 to-purple-700 flex items-center justify-center text-3xl text-white shadow-inner mb-3 relative">
+                                <i class="fas fa-language"></i>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-extrabold">48 Qs</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white">Anglais 5e</h4>
+                            <p class="text-[11px] text-slate-300 mt-1">Grammaire, vocabulaire, verbes irréguliers et pièges.</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-violet-500/25 text-violet-300 text-[10px] font-bold">Langues</span>
+                            <span class="text-[11px] font-bold text-slate-300"><i class="fas fa-trophy text-amber-400 mr-1"></i><span id="best-english">0</span></span>
+                        </div>
+                    </div>
+
+                    <div data-group="special" data-keywords="quiz entrainement zen sans chrono" onclick="startGame('quiz')" class="portal-game-card portal-card rounded-2xl p-3 cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="h-24 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-3xl text-white shadow-inner mb-3 relative">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/30 text-[10px] font-bold">ZEN</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white">Mode Quiz</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">Toutes matières à ton rythme sans perte de vie.</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Libre</span>
+                            <span class="text-[11px] font-bold text-slate-300"><i class="fas fa-trophy text-amber-400 mr-1"></i><span id="best-quiz">0</span></span>
+                        </div>
+                    </div>
+
+                    <div data-group="special" data-keywords="arcade chrono 60s toutes matieres" onclick="startGame('arcade')" class="portal-game-card portal-card rounded-2xl p-3 cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="h-24 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-700 flex items-center justify-center text-3xl text-white shadow-inner mb-3 relative">
+                                <i class="fas fa-stopwatch"></i>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/30 text-[10px] font-bold">60s</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white">Chrono 60s</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">Défi rapide sur l'ensemble des matières.</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-300 text-[10px] font-bold">Arcade</span>
+                            <span class="text-[11px] font-bold text-slate-300"><i class="fas fa-trophy text-amber-400 mr-1"></i><span id="best-arcade">0</span></span>
+                        </div>
+                    </div>
+
+                    <div data-group="special" data-keywords="chrono rapide 45s vitesse" onclick="startGame('chrono')" class="portal-game-card portal-card rounded-2xl p-3 cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="h-24 rounded-xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center text-3xl text-white shadow-inner mb-3 relative">
+                                <i class="fas fa-bolt"></i>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/30 text-[10px] font-bold">45s</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white">Chrono Express</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">45 secondes pour cumuler les points.</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 text-[10px] font-bold">Vitesse</span>
+                            <span class="text-[11px] font-bold text-slate-300"><i class="fas fa-trophy text-amber-400 mr-1"></i><span id="best-chrono">0</span></span>
+                        </div>
+                    </div>
+
+                    <div data-group="lettres" data-keywords="histoire islam mecque medine calife" onclick="startGame('history')" class="portal-game-card portal-card rounded-2xl p-3 cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="h-24 rounded-xl bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center text-3xl text-white shadow-inner mb-3 relative">
+                                <i class="fas fa-mosque"></i>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/30 text-[10px] font-bold">5e</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white">Histoire 5e</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">Naissance de l'islam, Hégire et califats.</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">Histoire</span>
+                            <span class="text-[11px] font-bold text-slate-300"><i class="fas fa-trophy text-amber-400 mr-1"></i><span id="best-history">0</span></span>
+                        </div>
+                    </div>
+
+                    <div data-group="lettres" data-keywords="geographie population villes demographie" onclick="startGame('geography')" class="portal-game-card portal-card rounded-2xl p-3 cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="h-24 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-700 flex items-center justify-center text-3xl text-white shadow-inner mb-3 relative">
+                                <i class="fas fa-earth-africa"></i>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/30 text-[10px] font-bold">5e</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white">Géographie 5e</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">Population, villes et milieux naturels.</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 text-[10px] font-bold">Géo</span>
+                            <span class="text-[11px] font-bold text-slate-300"><i class="fas fa-trophy text-amber-400 mr-1"></i><span id="best-geography">0</span></span>
+                        </div>
+                    </div>
+
+                    <div data-group="sciences" data-keywords="mathematiques maths relatifs fractions proportionnalite" onclick="startGame('math')" class="portal-game-card portal-card rounded-2xl p-3 cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="h-24 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center text-3xl text-white shadow-inner mb-3 relative">
+                                <i class="fas fa-calculator"></i>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/30 text-[10px] font-bold">5e</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white">Mathématiques</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">Relatifs, fractions et proportionnalité.</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 text-[10px] font-bold">Maths</span>
+                            <span class="text-[11px] font-bold text-slate-300"><i class="fas fa-trophy text-amber-400 mr-1"></i><span id="best-math">0</span></span>
+                        </div>
+                    </div>
+
+                    <div data-group="lettres" data-keywords="francais grammaire conjugaison orthographe" onclick="startGame('french')" class="portal-game-card portal-card rounded-2xl p-3 cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="h-24 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-700 flex items-center justify-center text-3xl text-white shadow-inner mb-3 relative">
+                                <i class="fas fa-feather-pointed"></i>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/30 text-[10px] font-bold">5e</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white">Français</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">Conjugaison, fonctions et orthographe.</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 text-[10px] font-bold">Lettres</span>
+                            <span class="text-[11px] font-bold text-slate-300"><i class="fas fa-trophy text-amber-400 mr-1"></i><span id="best-french">0</span></span>
+                        </div>
+                    </div>
+
+                    <div data-group="sciences" data-keywords="svt biologie respiration digestion" onclick="startGame('svt')" class="portal-game-card portal-card rounded-2xl p-3 cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="h-24 rounded-xl bg-gradient-to-br from-lime-500 to-green-700 flex items-center justify-center text-3xl text-white shadow-inner mb-3 relative">
+                                <i class="fas fa-seedling"></i>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/30 text-[10px] font-bold">5e</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white">SVT</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">Respiration, digestion et nutriments.</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-lime-500/20 text-lime-300 text-[10px] font-bold">SVT</span>
+                            <span class="text-[11px] font-bold text-slate-300"><i class="fas fa-trophy text-amber-400 mr-1"></i><span id="best-svt">0</span></span>
+                        </div>
+                    </div>
+
+                    <div data-group="sciences" data-keywords="physique chimie eau electricite circuit" onclick="startGame('physics')" class="portal-game-card portal-card rounded-2xl p-3 cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="h-24 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-700 flex items-center justify-center text-3xl text-white shadow-inner mb-3 relative">
+                                <i class="fas fa-flask"></i>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/30 text-[10px] font-bold">5e</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white">Physique-Chimie</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">États de la matière et circuits électriques.</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold">Physique</span>
+                            <span class="text-[11px] font-bold text-slate-300"><i class="fas fa-trophy text-amber-400 mr-1"></i><span id="best-physics">0</span></span>
+                        </div>
+                    </div>
+
+                    <div data-group="lettres" data-keywords="ecm civisme citoyennete droits devoirs tolerance" onclick="startGame('ecm')" class="portal-game-card portal-card rounded-2xl p-3 cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="h-24 rounded-xl bg-gradient-to-br from-yellow-500 to-amber-700 flex items-center justify-center text-3xl text-white shadow-inner mb-3 relative">
+                                <i class="fas fa-scale-balanced"></i>
+                                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/30 text-[10px] font-bold">5e</span>
+                            </div>
+                            <h4 class="font-bold text-sm text-white">ECM / Civisme</h4>
+                            <p class="text-[11px] text-slate-400 mt-1">Droits, devoirs et vivre-ensemble.</p>
+                        </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                            <span class="px-2 py-0.5 rounded-full bg-yellow-500/20 text-yellow-300 text-[10px] font-bold">Civisme</span>
+                            <span class="text-[11px] font-bold text-slate-300"><i class="fas fa-trophy text-amber-400 mr-1"></i><span id="best-ecm">0</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="lg:col-span-3 portal-panel rounded-2xl p-4 flex flex-col justify-between order-3">
+                <div>
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <h3 class="text-sm font-bold text-white">Tchat Classe 5e</h3>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="chat-msg-counter" class="px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">0 msg</span>
+                            <button type="button" onclick="clearChatHistory()" class="w-6 h-6 rounded-lg bg-white/5 hover:bg-rose-500/25 text-slate-400 hover:text-rose-300 flex items-center justify-center text-[11px] transition" title="Nettoyer le tchat">
+                                <i class="fas fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="portal-chat-list" class="space-y-2.5 max-h-[250px] overflow-y-auto pr-1 text-xs"></div>
+                </div>
+
+                <form onsubmit="sendPortalChat(event)" class="mt-3 pt-3 border-t border-white/10 flex items-center gap-2">
+                    <input id="portal-chat-input" type="text" maxlength="120" placeholder="Message à la 5e..." class="flex-1 px-3 py-2 rounded-xl bg-[#1b1b34] border border-white/10 focus:border-indigo-400 focus:outline-none text-xs text-white placeholder-slate-500">
+                    <button type="submit" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center shrink-0 transition">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+
+                <div class="mt-4 pt-3 border-t border-white/10">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
+                            <i class="fas fa-ranking-star text-amber-400"></i>
+                            <span>Classement</span>
+                        </h4>
+                        <span class="text-[10px] font-semibold text-indigo-300">Top 5e</span>
+                    </div>
+                    <div id="portal-leaderboard-list" class="space-y-1.5 text-[11px] max-h-[160px] overflow-y-auto pr-0.5"></div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- =====================================================================
+             ONGLET MINI-JEUX
+             ===================================================================== -->
+        <section id="screen-minigames" class="hidden p-5 sm:p-8 animate-pop-in">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                    <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider mb-1 border border-emerald-400/30">
+                        🕹️ Salle d'Arcade
+                    </span>
+                    <h2 class="text-2xl font-bold text-white">Mini-Jeux & Défis Anglais</h2>
+                </div>
+                <div class="portal-panel px-4 py-2 rounded-2xl flex items-center gap-2">
+                    <span class="text-xl">🪙</span>
+                    <div>
+                        <div class="text-[10px] font-bold uppercase text-amber-400 leading-none">Tes pièces</div>
+                        <div id="minigames-coins" class="font-arcade font-bold text-lg text-amber-300 leading-tight">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="minigames-lobby" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div onclick="launchMiniGame('en_verbs')" class="portal-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between border-violet-400/40">
+                    <div>
+                        <div class="h-24 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-700 flex items-center justify-center text-4xl mb-3">⚡🇬🇧</div>
+                        <h4 class="font-arcade text-base font-bold text-white">Verbes Irréguliers</h4>
+                        <p class="text-xs text-slate-300 mt-1">Trouve le prétérit anglais le plus vite possible.</p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-amber-300">Record : <span id="mg-best-en_verbs">0</span></span>
+                        <span class="px-3 py-1 rounded-xl bg-violet-500 text-white text-xs font-bold">Jouer</span>
+                    </div>
+                </div>
+
+                <div onclick="launchMiniGame('en_builder')" class="portal-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between border-emerald-400/40">
+                    <div>
+                        <div class="h-24 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-4xl mb-3">🧩🔤</div>
+                        <h4 class="font-arcade text-base font-bold text-white">Word Builder</h4>
+                        <p class="text-xs text-slate-300 mt-1">Remets les mots anglais dans le bon ordre.</p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-amber-300">Record : <span id="mg-best-en_builder">0</span></span>
+                        <span class="px-3 py-1 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold">Jouer</span>
+                    </div>
+                </div>
+
+                <div onclick="launchMiniGame('fruit')" class="portal-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="h-24 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center text-4xl mb-3">🍉🗡️</div>
+                        <h4 class="font-arcade text-base font-bold text-white">Fruit Ninja 5e</h4>
+                        <p class="text-xs text-slate-300 mt-1">Tranche les fruits et évite les bombes 💣.</p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-amber-300">Record : <span id="mg-best-fruit">0</span></span>
+                        <span class="px-3 py-1 rounded-xl bg-rose-500 text-white text-xs font-bold">Jouer</span>
+                    </div>
+                </div>
+
+                <div onclick="launchMiniGame('flappy')" class="portal-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="h-24 rounded-xl bg-gradient-to-br from-sky-400 to-emerald-500 flex items-center justify-center text-4xl mb-3">🐦🌿</div>
+                        <h4 class="font-arcade text-base font-bold text-white">Flappy Mascotte</h4>
+                        <p class="text-xs text-slate-300 mt-1">Vole entre les tuyaux sans toucher.</p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-amber-300">Record : <span id="mg-best-flappy">0</span></span>
+                        <span class="px-3 py-1 rounded-xl bg-sky-500 text-white text-xs font-bold">Jouer</span>
+                    </div>
+                </div>
+
+                <div onclick="launchMiniGame('snake')" class="portal-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="h-24 rounded-xl bg-gradient-to-br from-lime-500 to-emerald-700 flex items-center justify-center text-4xl mb-3">🐍🍎</div>
+                        <h4 class="font-arcade text-base font-bold text-white">Snake Arcade</h4>
+                        <p class="text-xs text-slate-300 mt-1">Mange les pommes et grandis.</p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-amber-300">Record : <span id="mg-best-snake">0</span></span>
+                        <span class="px-3 py-1 rounded-xl bg-emerald-500 text-white text-xs font-bold">Jouer</span>
+                    </div>
+                </div>
+
+                <div onclick="launchMiniGame('memory')" class="portal-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between">
+                    <div>
+                        <div class="h-24 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-4xl mb-3">🃏🧠</div>
+                        <h4 class="font-arcade text-base font-bold text-white">Memory Éclair</h4>
+                        <p class="text-xs text-slate-300 mt-1">Retrouve toutes les paires de cartes.</p>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                        <span class="text-[11px] font-bold text-amber-300">Record : <span id="mg-best-memory">0</span></span>
+                        <span class="px-3 py-1 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Jouer</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="minigames-arena" class="hidden portal-panel rounded-3xl p-4 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-white/10">
+                    <div class="flex items-center gap-3">
+                        <button type="button" onclick="exitMiniGame()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition">
+                            <i class="fas fa-arrow-left mr-1"></i>Tous les jeux
+                        </button>
+                        <h3 id="mg-active-title" class="font-arcade text-lg sm:text-xl font-bold text-white">Mini-Jeu</h3>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="px-3 py-1 rounded-xl bg-black/30 border border-white/10 text-xs font-bold text-indigo-300">
+                            Score : <span id="mg-active-score" class="font-arcade text-base text-white">0</span>
+                        </div>
+                        <div id="mg-active-extra" class="px-3 py-1 rounded-xl bg-black/30 border border-white/10 text-xs font-bold text-amber-300"></div>
+                    </div>
+                </div>
+                <div id="mg-canvas-wrapper" class="flex flex-col items-center justify-center">
+                    <canvas id="mg-canvas" width="640" height="380" class="w-full max-w-[640px] rounded-2xl bg-[#111326] border-2 border-indigo-400/30 shadow-2xl touch-none"></canvas>
+                    <div id="mg-touch-controls" class="hidden mt-3 flex items-center gap-2">
+                        <button type="button" onclick="mgControl('LEFT')" class="w-12 h-11 rounded-xl bg-white/10 text-white font-bold"><i class="fas fa-arrow-left"></i></button>
+                        <button type="button" onclick="mgControl('UP')" class="w-12 h-11 rounded-xl bg-white/10 text-white font-bold"><i class="fas fa-arrow-up"></i></button>
+                        <button type="button" onclick="mgControl('DOWN')" class="w-12 h-11 rounded-xl bg-white/10 text-white font-bold"><i class="fas fa-arrow-down"></i></button>
+                        <button type="button" onclick="mgControl('RIGHT')" class="w-12 h-11 rounded-xl bg-white/10 text-white font-bold"><i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+                <div id="mg-dom-wrapper" class="hidden max-w-2xl mx-auto"></div>
+                <div id="mg-gameover-banner" class="hidden mt-4 p-4 rounded-2xl bg-indigo-600/25 border border-indigo-400/40 text-center">
+                    <div id="mg-gameover-title" class="font-arcade text-xl font-bold text-white"></div>
+                    <p id="mg-gameover-desc" class="text-xs sm:text-sm text-amber-300 font-bold mt-1"></p>
+                    <button type="button" onclick="restartActiveMiniGame()" class="mt-3 btn-arcade px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-arcade font-bold text-sm border-b-emerald-700">Rejouer</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ONGLET BOUTIQUE
+             ===================================================================== -->
+        <section id="screen-shop" class="hidden p-5 sm:p-8 animate-pop-in">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                    <span class="inline-block px-3 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider mb-1 border border-amber-400/30">Boutique</span>
+                    <h2 class="text-2xl font-bold text-white">Thèmes & Mascottes</h2>
+                </div>
+                <div class="portal-panel px-4 py-2 rounded-2xl flex items-center gap-2">
+                    <span class="text-xl">🪙</span>
+                    <span id="shop-coins" class="font-arcade font-bold text-lg text-amber-300">0</span>
+                </div>
+            </div>
+            <div id="shop-toast" class="hidden mb-4 text-xs font-bold px-3 py-2 rounded-xl border"></div>
+            <h3 class="font-arcade text-lg font-bold text-white mb-3">Couleurs du portail</h3>
+            <div id="bg-themes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-7"></div>
+            <h3 class="font-arcade text-lg font-bold text-white mb-3">Mascottes & Accessoires</h3>
+            <div id="mascot-items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- =====================================================================
+             ONGLET RÉVISION
+             ===================================================================== -->
+        <section id="screen-review" class="hidden p-5 sm:p-8 animate-pop-in">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                    <span class="inline-block px-3 py-0.5 rounded-full bg-teal-400/20 text-teal-300 text-[11px] font-extrabold uppercase tracking-wider mb-1 border border-teal-400/30">Révision</span>
+                    <h2 class="text-2xl font-bold text-white">Fiches & Erreurs à réviser</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="review-filter-all" onclick="setReviewFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-600 text-white">Toutes</button>
+                    <button type="button" id="review-filter-mistakes" onclick="setReviewFilter('mistakes')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#252547] text-slate-300">Erreurs (<span id="review-mistakes-count">0</span>)</button>
+                </div>
+            </div>
+            <div id="review-subject-pills" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-4"></div>
+            <div id="review-cards-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[440px] overflow-y-auto pr-1"></div>
+        </section>
+
+        <!-- =====================================================================
+             ONGLET AMIS
+             ===================================================================== -->
+        <section id="screen-friends" class="hidden p-5 sm:p-8 animate-pop-in">
+            <h2 class="text-2xl font-bold text-white mb-4">Mes Amis de la 5e</h2>
+            <div id="friends-toast" class="hidden mb-4 text-xs font-bold px-4 py-2.5 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-400/40"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="portal-panel rounded-2xl p-4">
+                    <h3 class="font-arcade text-base font-bold text-white mb-3">Demandes reçues (<span id="incoming-requests-count">0</span>)</h3>
+                    <div id="friends-incoming-list" class="space-y-2 text-xs"></div>
+                </div>
+                <div class="portal-panel rounded-2xl p-4">
+                    <h3 class="font-arcade text-base font-bold text-white mb-3">Élèves & Amis (<span id="accepted-friends-count">0</span>)</h3>
+                    <div id="friends-accepted-list" class="space-y-2 text-xs mb-4"></div>
+                    <div id="friends-directory-list" class="space-y-2 text-xs border-t border-white/10 pt-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ONGLET COMPTE (AVEC DÉCONNEXION & SUPPRESSION)
+             ===================================================================== -->
+        <section id="screen-account" class="hidden p-5 sm:p-8 animate-pop-in">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                    <span class="inline-block px-3 py-0.5 rounded-full bg-indigo-400/20 text-indigo-300 text-[11px] font-extrabold uppercase tracking-wider mb-1 border border-indigo-400/30">Mon Compte</span>
+                    <h2 class="text-2xl font-bold text-white">Profil Élève</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="logoutCurrentUser()" class="btn-arcade px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold border-b-amber-700">
+                        <i class="fas fa-right-from-bracket mr-1"></i>Se déconnecter
+                    </button>
+                    <button type="button" id="delete-account-btn" onclick="deleteCurrentAccount()" class="btn-arcade px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold border-b-rose-800">
+                        <i class="fas fa-user-xmark mr-1"></i>Supprimer le compte
+                    </button>
+                </div>
+            </div>
+
+            <div class="portal-panel rounded-3xl p-5 mb-6 flex flex-col sm:flex-row items-center gap-5">
+                <div class="w-24 h-24 rounded-3xl bg-[#1c1c36] border-2 border-indigo-400/50 flex items-center justify-center text-5xl relative shrink-0">
+                    <span id="mascot-face-account">🦁</span>
+                    <span id="mascot-hat-account" class="hidden absolute -top-3 right-1 text-2xl">🎓</span>
+                    <span id="mascot-badge-account" class="hidden absolute -bottom-2 -right-2 text-xl bg-[#252547] rounded-full px-1 border border-white/20">⚡</span>
+                </div>
+                <div class="flex-1 w-full">
+                    <label for="account-username-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pseudo affiché</label>
+                    <div class="flex flex-col sm:flex-row items-center gap-2">
+                        <input id="account-username-input" type="text" maxlength="20" class="w-full sm:flex-1 px-3.5 py-2 rounded-xl border border-white/15 focus:border-indigo-400 focus:outline-none text-sm font-bold text-white bg-[#1c1c36]">
+                        <button type="button" onclick="saveUsername()" class="btn-arcade w-full sm:w-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold border-b-indigo-800">Enregistrer</button>
+                    </div>
+                    <p id="account-saved-msg" class="hidden text-xs text-emerald-400 font-semibold mt-1.5">✓ Pseudo mis à jour !</p>
+                    <p id="account-action-msg" class="hidden text-xs text-amber-300 font-semibold mt-1.5"></p>
+                    <div class="grid grid-cols-3 gap-2.5 mt-4">
+                        <div class="bg-[#1c1c36] p-2.5 rounded-2xl border border-white/10 text-center">
+                            <div class="text-[10px] font-bold uppercase text-amber-400">Pièces</div>
+                            <div id="account-coins" class="font-arcade text-lg font-bold text-amber-300">0 🪙</div>
+                        </div>
+                        <div class="bg-[#1c1c36] p-2.5 rounded-2xl border border-white/10 text-center">
+                            <div class="text-[10px] font-bold uppercase text-indigo-400">Record Max</div>
+                            <div id="account-best" class="font-arcade text-lg font-bold text-indigo-300">0</div>
+                        </div>
+                        <div class="bg-[#1c1c36] p-2.5 rounded-2xl border border-white/10 text-center">
+                            <div class="text-[10px] font-bold uppercase text-emerald-400">Bonnes Rép.</div>
+                            <div id="account-total-correct" class="font-arcade text-lg font-bold text-emerald-300">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="account-scores-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs"></div>
+        </section>
+
+        <!-- =====================================================================
+             ONGLET ADMIN (CODE INOVE)
+             ===================================================================== -->
+        <section id="screen-admin" class="hidden p-5 sm:p-8 animate-pop-in">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                    <span class="inline-block px-3 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider mb-1 border border-amber-400/40">👑 Panneau Admin</span>
+                    <h2 class="text-2xl font-bold text-white">Contrôle Admin</h2>
+                </div>
+                <div class="portal-panel px-4 py-2 rounded-2xl font-arcade font-bold text-amber-300">
+                    Solde : <span id="admin-coins-display">0</span> 🪙
+                </div>
+            </div>
+            <div id="admin-toast" class="hidden mb-4 text-xs font-bold px-4 py-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="portal-panel rounded-2xl p-5 space-y-3">
+                    <h3 class="font-arcade text-base font-bold text-white">Pièces & Déblocages</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="adminGiveCoins(1000)" class="btn-arcade py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs border-b-amber-700">+1 000 🪙</button>
+                        <button type="button" onclick="adminUnlockAll()" class="btn-arcade py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs border-b-purple-800">Tout débloquer</button>
+                    </div>
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-black/25 border border-white/10 text-xs cursor-pointer">
+                        <span class="font-bold text-white">❤️ Vies infinies en quiz</span>
+                        <input id="admin-toggle-inf-lives" type="checkbox" onchange="toggleAdminMod('infiniteLives', this.checked)" class="w-4 h-4 accent-amber-400">
+                    </label>
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-black/25 border border-white/10 text-xs cursor-pointer">
+                        <span class="font-bold text-white">⭐ Révéler la bonne réponse</span>
+                        <input id="admin-toggle-reveal" type="checkbox" onchange="toggleAdminMod('revealAnswer', this.checked)" class="w-4 h-4 accent-amber-400">
+                    </label>
+                </div>
+                <div class="portal-panel rounded-2xl p-5 space-y-3">
+                    <h3 class="font-arcade text-base font-bold text-white">Annonce & Tchat</h3>
+                    <div class="flex items-center gap-2">
+                        <input id="admin-announcement-input" type="text" maxlength="110" placeholder="Message d'annonce..." class="flex-1 px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-xs text-white">
+                        <button type="button" onclick="adminPublishAnnouncement()" class="btn-arcade px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs border-b-amber-700">Publier</button>
+                    </div>
+                    <button type="button" onclick="clearChatHistory()" class="btn-arcade w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold border-b-rose-800">
+                        Nettoyer le tchat
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ONGLET SUPER ADMINISTRATEUR
+             ===================================================================== -->
+        <section id="screen-superadmin" class="hidden p-5 sm:p-8 animate-pop-in">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                    <span class="inline-block px-3 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[11px] font-extrabold uppercase tracking-wider mb-1 border border-rose-400/40">
+                        🛡️ Espace Super Administrateur
+                    </span>
+                    <h2 class="text-2xl font-bold text-white">Supervision Globale de la Plateforme</h2>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-bold">
+                    <span class="px-3 py-1.5 rounded-xl bg-white/10 text-white">Comptes : <strong id="sa-total-users">0</strong></span>
+                    <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Connectés : <strong id="sa-online-users">0</strong></span>
+                </div>
+            </div>
+
+            <div id="superadmin-toast" class="hidden mb-4 text-xs font-bold px-4 py-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Supervision utilisateurs + heure de connexion -->
+                <div class="lg:col-span-7 portal-panel rounded-2xl p-5 flex flex-col">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+                        <h3 class="font-arcade text-base font-bold text-white">Tous les utilisateurs & Connexions</h3>
+                        <button type="button" onclick="clearChatHistory()" class="px-3 py-1.5 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 border border-rose-400/35 text-xs font-bold transition">
+                            <i class="fas fa-broom mr-1"></i>Nettoyer le tchat
+                        </button>
+                    </div>
+                    <div id="sa-users-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1 text-xs"></div>
+                </div>
+
+                <!-- Création Super Admin + Envoi de quiz dans une matière -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="portal-panel rounded-2xl p-5 space-y-3">
+                        <h3 class="font-arcade text-base font-bold text-white">Créer un compte Super Admin</h3>
+                        <form onsubmit="superAdminCreateUser(event)" class="space-y-2.5 text-xs">
+                            <input id="sa-new-username" type="text" required maxlength="24" placeholder="Identifiant (ex: super_prof)" class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-white">
+                            <input id="sa-new-display" type="text" maxlength="20" placeholder="Nom affiché (ex: Super Admin 2)" class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-white">
+                            <input id="sa-new-password" type="password" required minlength="4" maxlength="40" placeholder="Mot de passe" class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-white">
+                            <select id="sa-new-role" class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-amber-300 font-bold">
+                                <option value="superadmin">🛡️ Super Administrateur</option>
+                                <option value="student">🎓 Élève</option>
+                            </select>
+                            <button type="submit" class="btn-arcade w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs border-b-rose-800">
+                                Créer le compte
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="portal-panel rounded-2xl p-5 space-y-3">
+                        <h3 class="font-arcade text-base font-bold text-white">Créer & Envoyer un Quiz dans une Matière</h3>
+                        <form onsubmit="superAdminCreateQuiz(event)" class="space-y-2.5 text-xs">
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="sa-q-category" class="px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-white font-bold">
+                                    <option value="english">🇬🇧 Anglais 5e</option>
+                                    <option value="history">🕌 Histoire 5e</option>
+                                    <option value="geography">🌍 Géographie</option>
+                                    <option value="math">➗ Maths</option>
+                                    <option value="french">✒️ Français</option>
+                                    <option value="svt">🌱 SVT</option>
+                                    <option value="physics">⚗️ Physique-Chimie</option>
+                                    <option value="ecm">⚖️ ECM</option>
+                                </select>
+                                <input id="sa-q-tag" type="text" required placeholder="Thème (ex: Quiz Super Admin)" class="px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-white">
+                            </div>
+                            <input id="sa-q-text" type="text" required placeholder="Question du quiz..." class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-white font-semibold">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input id="sa-q-opt0" type="text" required placeholder="✅ Bonne réponse" class="px-3 py-2 rounded-xl bg-emerald-950/50 border border-emerald-400/40 text-emerald-200">
+                                <input id="sa-q-opt1" type="text" required placeholder="❌ Choix 2" class="px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-white">
+                                <input id="sa-q-opt2" type="text" required placeholder="❌ Choix 3" class="px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-white">
+                                <input id="sa-q-opt3" type="text" required placeholder="❌ Choix 4" class="px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-white">
+                            </div>
+                            <input id="sa-q-tip" type="text" required placeholder="Explication / Astuce..." class="w-full px-3 py-2 rounded-xl bg-black/30 border border-white/15 text-white">
+                            <button type="submit" class="btn-arcade w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-arcade font-bold text-xs border-b-emerald-700">
+                                Envoyer dans la matière
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ÉCRAN 2 : ZONE DE JEU
+             ===================================================================== -->
+        <section id="screen-game" class="hidden p-5 sm:p-8 max-w-3xl mx-auto w-full">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div id="hud-left" class="flex items-center gap-1.5 bg-[#252547] px-3 py-1.5 rounded-xl border border-white/10"></div>
+                <div class="text-center">
+                    <span id="hud-mode-badge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-500/25 text-indigo-300 border border-indigo-400/30">Quiz</span>
+                    <div id="hud-progress-text" class="text-xs font-semibold text-slate-400 mt-0.5">Question 1 / 10</div>
+                </div>
+                <div class="flex items-center gap-2 relative" id="score-container">
+                    <div id="combo-badge" class="hidden px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-arcade font-bold text-xs">🔥 x1</div>
+                    <div class="bg-[#252547] px-3 py-1.5 rounded-xl border border-indigo-400/25 text-right">
+                        <div class="text-[10px] uppercase font-bold text-indigo-300 leading-none">Score</div>
+                        <div id="hud-score" class="font-arcade font-bold text-base sm:text-lg text-white leading-tight">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full h-2.5 bg-[#252547] rounded-full overflow-hidden mb-5">
+                <div id="timer-bar" class="timer-bar h-full bg-gradient-to-r from-emerald-400 to-indigo-500 rounded-full" style="width: 100%;"></div>
+            </div>
+
+            <div id="question-card" class="portal-panel rounded-2xl p-5 sm:p-6 mb-5 shadow-lg">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="question-category-tag" class="text-[11px] font-bold uppercase tracking-wider text-indigo-300"></span>
+                    <button type="button" id="question-speak-btn" onclick="speakCurrentQuestion()" class="hidden px-2.5 py-1 rounded-lg bg-violet-500/20 text-violet-300 text-xs font-bold border border-violet-400/30">
+                        <i class="fas fa-volume-high mr-1"></i>Écouter
+                    </button>
+                </div>
+                <p id="question-text" class="text-lg sm:text-xl font-bold text-white leading-snug"></p>
+            </div>
+
+            <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+            <div id="feedback-box" class="hidden rounded-2xl p-4 border mb-4 animate-pop-in">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 mt-0.5"></div>
+                    <div class="flex-1">
+                        <h4 id="feedback-title" class="font-arcade font-bold text-base"></h4>
+                        <p id="feedback-tip" class="text-xs sm:text-sm mt-1 leading-relaxed"></p>
+                    </div>
+                </div>
+                <div class="mt-3 flex justify-end">
+                    <button type="button" id="next-btn" onclick="nextQuestion()" class="btn-arcade px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm border-b-indigo-800">
+                        Question suivante <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center pt-2 border-t border-white/10 text-xs text-slate-400">
+                <button type="button" onclick="returnToMenu()" class="hover:text-white transition"><i class="fas fa-arrow-left mr-1"></i>Quitter</button>
+                <span>Touches : 1-4 ou Entrée</span>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ÉCRAN 3 : BILAN
+             ===================================================================== -->
+        <section id="screen-summary" class="hidden p-6 sm:p-8 text-center max-w-2xl mx-auto w-full animate-pop-in">
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mb-4">Résultats de la session</h2>
+            <div id="rank-badge" class="w-28 h-28 mx-auto rounded-3xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 text-white flex flex-col items-center justify-center shadow-xl border-4 border-white/30 animate-pulse-glow">
+                <span class="text-[11px] font-bold uppercase">Rang</span>
+                <span id="rank-letter" class="font-arcade text-5xl font-extrabold leading-none">S</span>
+            </div>
+            <p id="rank-comment" class="text-slate-300 text-sm sm:text-base mt-3"></p>
+            <div class="grid grid-cols-3 gap-3 my-6">
+                <div class="portal-panel p-3.5 rounded-2xl">
+                    <div class="text-xs text-slate-400">Score</div>
+                    <div id="summary-score" class="font-arcade text-xl font-bold text-indigo-300 mt-0.5">0</div>
+                </div>
+                <div class="portal-panel p-3.5 rounded-2xl">
+                    <div class="text-xs text-slate-400">Pièces</div>
+                    <div id="summary-coins" class="font-arcade text-xl font-bold text-amber-300 mt-0.5">+0 🪙</div>
+                </div>
+                <div class="portal-panel p-3.5 rounded-2xl">
+                    <div class="text-xs text-slate-400">Précision</div>
+                    <div id="summary-accuracy" class="font-arcade text-xl font-bold text-emerald-400 mt-0.5">0%</div>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button type="button" onclick="replayCurrentMode()" class="btn-arcade px-7 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-arcade font-bold text-sm border-b-indigo-800">Rejouer</button>
+                <button type="button" onclick="returnToMenu()" class="btn-arcade px-6 py-3 rounded-2xl bg-[#252547] hover:bg-[#323261] text-slate-200 font-arcade font-bold text-sm border-b-slate-800">Accueil</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODALE CODE SECRET (INOVE) -->
+    <div id="code-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="portal-panel w-full max-w-md rounded-3xl p-6 shadow-2xl border border-amber-400/30 animate-pop-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-arcade text-lg font-bold text-white"><i class="fas fa-key text-amber-400 mr-2"></i>Code Secret</h3>
+                <button type="button" onclick="closeCodeModal()" class="w-8 h-8 rounded-xl bg-white/10 text-slate-300 flex items-center justify-center"><i class="fas fa-times"></i></button>
+            </div>
+            <form onsubmit="submitSecretCode(event)" class="space-y-3 mt-4">
+                <input id="secret-code-input" type="text" placeholder="Tape ton code..." class="w-full px-4 py-3 rounded-2xl bg-black/35 border border-white/15 focus:border-amber-400 focus:outline-none text-center font-arcade text-lg tracking-widest uppercase text-white">
+                <p id="secret-code-feedback" class="hidden text-xs font-bold text-center py-2 px-3 rounded-xl"></p>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeCodeModal()" class="px-4 py-2 rounded-xl bg-white/10 text-slate-300 text-xs font-bold">Annuler</button>
+                    <button type="submit" class="btn-arcade px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-arcade font-bold text-sm border-b-amber-700">Valider</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. AUDIO & SYNTHÈSE VOCALE
+           ===================================================================== */
+        const SoundFX = (() => {
+            let ctx = null, muted = false;
+            function getCtx() {
+                if (!ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) ctx = new AC();
+                }
+                if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+                return ctx;
+            }
+            function tone(freq, type, dur, delay = 0, vol = 0.1) {
+                if (muted) return;
+                const a = getCtx();
+                if (!a) return;
+                const osc = a.createOscillator(), g = a.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, a.currentTime + delay);
+                g.gain.setValueAtTime(vol, a.currentTime + delay);
+                g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + delay + dur);
+                osc.connect(g); g.connect(a.destination);
+                osc.start(a.currentTime + delay); osc.stop(a.currentTime + delay + dur);
+            }
+            return {
+                click: () => tone(520, 'sine', 0.08, 0, 0.08),
+                tick: () => tone(880, 'triangle', 0.05, 0, 0.05),
+                correct: () => { tone(523.25, 'sine', 0.12, 0, 0.12); tone(659.25, 'sine', 0.18, 0.08, 0.12); },
+                wrong: () => { tone(220, 'sawtooth', 0.18, 0, 0.1); tone(175, 'sawtooth', 0.25, 0.12, 0.1); },
+                finish: (hi) => (hi ? [523.25, 659.25, 783.99, 1046.5] : [440, 493.88, 523.25]).forEach((f, i) => tone(f, 'triangle', 0.2, i * 0.1, 0.12)),
+                toggleMute: () => { muted = !muted; return muted; },
+                isMuted: () => muted
+            };
+        })();
+
+        function speakEnglishText(text) {
+            try {
+                if (!('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(String(text).replace(/___/g, 'blank'));
+                u.lang = 'en-GB'; u.rate = 0.92;
+                window.speechSynthesis.speak(u);
+            } catch (_) {}
+        }
+
+        function speakCurrentQuestion() {
+            const q = state.questions[state.currentIndex];
+            if (q && q.question) speakEnglishText(q.question);
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function shuffleArray(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        /* =====================================================================
+           2. DONNÉES, COMPTES UTILISATEURS & SUPER ADMIN
+           ===================================================================== */
+        const ACCOUNTS_DB_KEY = 'brain5e_accounts_db_v1';
+        const SESSION_KEY = 'brain5e_active_session_v1';
+        const GLOBAL_QUIZ_KEY = 'brain5e_global_custom_questions_v1';
+        const CHAT_STORAGE_KEY = 'brain5e_chat_messages_v1';
+
+        const DEFAULT_SCORES = {
+            quiz: 0, chrono: 0, history: 0, geography: 0, math: 0,
+            french: 0, svt: 0, physics: 0, english: 0, ecm: 0, arcade: 0
+        };
+        const DEFAULT_MG_SCORES = { en_verbs: 0, en_builder: 0, fruit: 0, flappy: 0, snake: 0, memory: 0 };
+
+        const MODE_CONFIG = {
+            quiz: { name: 'Mode Quiz', totalQuestions: 12, timePerQuestion: 0 },
+            chrono: { name: 'Chrono Express (45s)', totalQuestions: 999, timePerQuestion: 45 },
+            history: { name: 'Histoire 5e', totalQuestions: 10, timePerQuestion: 20 },
+            geography: { name: 'Géographie 5e', totalQuestions: 10, timePerQuestion: 20 },
+            math: { name: 'Mathématiques', totalQuestions: 10, timePerQuestion: 22 },
+            french: { name: 'Français', totalQuestions: 10, timePerQuestion: 18 },
+            svt: { name: 'SVT', totalQuestions: 10, timePerQuestion: 18 },
+            physics: { name: 'Physique-Chimie', totalQuestions: 10, timePerQuestion: 18 },
+            english: { name: 'Anglais 5e', totalQuestions: 12, timePerQuestion: 18 },
+            ecm: { name: 'ECM / Civisme', totalQuestions: 10, timePerQuestion: 18 },
+            arcade: { name: 'Chrono 60s', totalQuestions: 999, timePerQuestion: 60 }
+        };
+
+        const BG_THEMES = [
+            { id: 'default', name: 'Lavande & Indigo', desc: 'Thème par défaut du portail.', price: 0, style: 'linear-gradient(135deg, #8b85f7 0%, #6d66e8 50%, #5850d6 100%)', shell: '#1c1c36', surface: '#252547', card: '#2b2b52', swatch: 'linear-gradient(135deg, #8b85f7, #1c1c36)' },
+            { id: 'emerald', name: 'Forêt Émeraude', desc: 'Ambiance verte et fraîche.', price: 80, style: 'linear-gradient(135deg, #34d399 0%, #059669 50%, #064e3b 100%)', shell: '#0c261e', surface: '#13382c', card: '#194738', swatch: 'linear-gradient(135deg, #10b981, #0c261e)' },
+            { id: 'ocean', name: 'Abysse Océan', desc: 'Bleu profond et lumineux.', price: 110, style: 'linear-gradient(135deg, #38bdf8 0%, #0284c7 50%, #1e3a8a 100%)', shell: '#0e1f3d', surface: '#152c54', card: '#1c396b', swatch: 'linear-gradient(135deg, #38bdf8, #0e1f3d)' },
+            { id: 'sunset', name: 'Coucher Rubis', desc: 'Corail et pourpre chaleureux.', price: 150, style: 'linear-gradient(135deg, #fb923c 0%, #e11d48 55%, #4c1d95 100%)', shell: '#2c1326', surface: '#3d1a35', card: '#4e2244', swatch: 'linear-gradient(135deg, #fb923c, #2c1326)' },
+            { id: 'galaxy', name: 'Nuit Cyber Néon', desc: 'Sombre cosmique intense.', price: 190, style: 'linear-gradient(135deg, #4338ca 0%, #1e1b4b 50%, #090d16 100%)', shell: '#0f1120', surface: '#181b33', card: '#212647', swatch: 'linear-gradient(135deg, #4338ca, #0f1120)' }
+        ];
+
+        const MASCOT_ITEMS = [
+            { id: 'face_lion', slot: 'face', name: 'Léo le Lionceau', desc: 'Mascotte courageuse.', emoji: '🦁', price: 0 },
+            { id: 'face_owl', slot: 'face', name: 'Hibou Savant', desc: 'Sagesse et lecture.', emoji: '🦉', price: 90 },
+            { id: 'face_fox', slot: 'face', name: 'Renard Futé', desc: 'Rapide et malin.', emoji: '🦊', price: 130 },
+            { id: 'face_panda', slot: 'face', name: 'Panda Zen', desc: 'Calme en chrono.', emoji: '🐼', price: 170 },
+            { id: 'face_dragon', slot: 'face', name: 'Dragon Légendaire', desc: 'Champion de 5e.', emoji: '🐉', price: 280 },
+            { id: 'hat_none', slot: 'hat', name: 'Sans chapeau', desc: 'Classique.', emoji: '', price: 0 },
+            { id: 'hat_grad', slot: 'hat', name: 'Toque d\'Excellence', desc: 'Style diplômé.', emoji: '🎓', price: 80 },
+            { id: 'hat_crown', slot: 'hat', name: 'Couronne Royale', desc: 'Rang S.', emoji: '👑', price: 220 },
+            { id: 'badge_none', slot: 'badge', name: 'Aucun badge', desc: 'Épuré.', emoji: '', price: 0 },
+            { id: 'badge_bolt', slot: 'badge', name: 'Badge Éclair', desc: 'Vitesse.', emoji: '⚡', price: 70 },
+            { id: 'badge_diamond', slot: 'badge', name: 'Diamant Pur', desc: 'Élite.', emoji: '💎', price: 240 }
+        ];
+
+        const BASE_QUESTION_BANK = [
+            { category: 'history', tag: 'Islam', question: "Dans quelle péninsule l'islam est-il né au VIIe siècle ?", options: ["La péninsule arabique", "La péninsule ibérique", "La péninsule italienne", "La péninsule balkanique"], answer: 0, tip: "L'islam est né en péninsule arabique au VIIe siècle." },
+            { category: 'history', tag: 'Chronologie', question: "Quelle date correspond à l'Hégire ?", options: ["622", "496", "732", "1492"], answer: 0, tip: "L'Hégire en 622 marque le départ vers Médine." },
+            { category: 'geography', tag: 'Population', question: "Quelles sont les deux grandes métropoles du Congo ?", options: ["Brazzaville et Pointe-Noire", "Dolisie et Nkayi", "Owando et Ouesso", "Sibiti et Impfondo"], answer: 0, tip: "Brazzaville et Pointe-Noire sont les deux principales villes." },
+            { category: 'geography', tag: 'Langues', question: "Quelle est la langue officielle de la République du Congo ?", options: ["Le français", "Le swahili", "Le wolof", "Le zoulou"], answer: 0, tip: "Le français est la langue officielle." },
+            { category: 'math', tag: 'Relatifs', question: "Quel est le résultat de (-8) + (+5) ?", options: ["-3", "+3", "-13", "+13"], answer: 0, tip: "(-8) + (+5) = -3." },
+            { category: 'math', tag: 'Fractions', question: "À quoi est égal 3/4 + 1/4 ?", options: ["1", "4/8", "1/2", "3/16"], answer: 0, tip: "3/4 + 1/4 = 4/4 = 1." },
+            { category: 'french', tag: 'Conjugaison', question: "Terminaison de l'imparfait avec 'nous' ?", options: ["-ions", "-ons", "-ez", "-aient"], answer: 0, tip: "À l'imparfait : -ais, -ais, -ait, -ions, -iez, -aient." },
+            { category: 'svt', tag: 'Respiration', question: "Quel gaz est prélevé lors de l'inspiration ?", options: ["Le dioxygène", "L'hélium", "Le néon", "L'argon"], answer: 0, tip: "L'organisme prélève le dioxygène (O2)." },
+            { category: 'physics', tag: 'États de l\'eau', question: "Passage de l'état liquide à l'état gazeux ?", options: ["La vaporisation", "La solidification", "La fusion", "La condensation solide"], answer: 0, tip: "C'est la vaporisation." },
+            { category: 'ecm', tag: 'Civisme', question: "Quel est un devoir de l'élève au collège ?", options: ["Respecter le règlement et les autres", "Dégrader le matériel", "Ignorer les règles", "Refuser le respect"], answer: 0, tip: "Respecter les règles et autrui est fondamental." },
+            { category: 'english', tag: '🇬🇧 Present Continuous', question: "🎸 Listen! Tom ___ the guitar right now.", options: ["is playing", "plays", "played", "play"], answer: 0, tip: "'Listen!' / 'right now' => be + -ing ('is playing')." },
+            { category: 'english', tag: '🇬🇧 Past Simple', question: "🎬 Yesterday, we ___ to the cinema.", options: ["went", "go", "goed", "going"], answer: 0, tip: "Prétérit irrégulier de 'go' : 'went'." },
+            { category: 'english', tag: '🇬🇧 Irregular Verb', question: "🛍️ Past simple of 'BUY'?", options: ["bought", "buyed", "brought", "built"], answer: 0, tip: "Buy -> bought -> bought." },
+            { category: 'english', tag: '🇬🇧 Trap', question: "🎂 How do you say 'J'ai 12 ans'?", options: ["I am 12 years old", "I have 12 years", "I have 12 years old", "I am 12 years"], answer: 0, tip: "On utilise le verbe BE pour l'âge : 'I am 12 years old'." }
+        ];
+
+        function createDefaultProfile(username = 'Élève de 5e', role = 'student', isAdmin = false) {
+            return {
+                username,
+                role,
+                coins: 60,
+                totalCorrect: 0,
+                isAdmin: Boolean(isAdmin || role === 'superadmin'),
+                adminMods: { infiniteLives: false, revealAnswer: false, goldName: role === 'superadmin', vipTitle: role === 'superadmin' ? '🛡️ Super Admin' : '' },
+                pinnedAnnouncement: '',
+                highScores: { ...DEFAULT_SCORES },
+                ownedBg: ['default'],
+                equippedBg: 'default',
+                ownedMascot: ['face_lion', 'hat_none', 'badge_none'],
+                equippedMascot: { face: 'face_lion', hat: 'hat_none', badge: 'badge_none' },
+                savedMistakes: [],
+                miniGameScores: { ...DEFAULT_MG_SCORES }
+            };
+        }
+
+        function readAccountsDB() {
+            try {
+                const raw = localStorage.getItem(ACCOUNTS_DB_KEY);
+                if (!raw) return {};
+                const parsed = JSON.parse(raw);
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (_) { return {}; }
+        }
+
+        function writeAccountsDB(db) {
+            try { localStorage.setItem(ACCOUNTS_DB_KEY, JSON.stringify(db)); } catch (_) {}
+        }
+
+        function formatDateTime(ts) {
+            if (!ts) return 'Jamais';
+            const d = new Date(ts);
+            if (Number.isNaN(d.getTime())) return 'Inconnu';
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} à ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function seedDemoAccounts() {
+            const db = readAccountsDB();
+            let changed = false;
+            const seeds = [
+                { key: 'royal', password: 'royal123', displayName: 'Royal', role: 'student', coins: 120 },
+                { key: 'dani', password: 'dani123', displayName: 'Dani', role: 'student', coins: 120 },
+                { key: 'superadmin', password: 'superadmin123', displayName: 'SuperAdmin', role: 'superadmin', coins: 1000 }
+            ];
+            seeds.forEach(s => {
+                if (!db[s.key]) {
+                    const prof = createDefaultProfile(s.displayName, s.role, s.role === 'superadmin');
+                    prof.coins = s.coins;
+                    db[s.key] = {
+                        key: s.key,
+                        password: s.password,
+                        role: s.role,
+                        online: false,
+                        lastLoginAt: 0,
+                        lastSeenAt: 0,
+                        profile: prof
+                    };
+                    changed = true;
+                }
+            });
+            if (changed) writeAccountsDB(db);
+        }
+
+        let currentAccountKey = null;
+        let isGuestSession = false;
+        let profile = createDefaultProfile();
+        let highScores = profile.highScores;
+
+        function getGlobalCustomQuestions() {
+            try {
+                const raw = localStorage.getItem(GLOBAL_QUIZ_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) { return []; }
+        }
+
+        function saveGlobalCustomQuestion(qObj) {
+            const list = getGlobalCustomQuestions();
+            list.unshift(qObj);
+            localStorage.setItem(GLOBAL_QUIZ_KEY, JSON.stringify(list));
+        }
+
+        function getQuestionBank() {
+            return [...getGlobalCustomQuestions(), ...BASE_QUESTION_BANK];
+        }
+
+        function saveProfile() {
+            profile.highScores = highScores;
+            if (!isGuestSession && currentAccountKey) {
+                const db = readAccountsDB();
+                if (db[currentAccountKey]) {
+                    db[currentAccountKey].profile = { ...profile };
+                    db[currentAccountKey].role = profile.role || db[currentAccountKey].role || 'student';
+                    db[currentAccountKey].lastSeenAt = Date.now();
+                    writeAccountsDB(db);
+                }
+            }
+            renderLeaderboard();
+            if (isSuperAdminUser()) renderSuperAdminPanel();
+        }
+
+        function markAccountOnline(accountKey, isOnline) {
+            const db = readAccountsDB();
+            if (!db[accountKey]) return;
+            const now = Date.now();
+            db[accountKey].online = Boolean(isOnline);
+            db[accountKey].lastSeenAt = now;
+            if (isOnline) db[accountKey].lastLoginAt = now;
+            writeAccountsDB(db);
+        }
+
+        function isSuperAdminUser() {
+            return Boolean(!isGuestSession && (profile.role === 'superadmin' || currentAccountKey === 'superadmin'));
+        }
+
+        function isAnyAdminUser() {
+            return Boolean(profile.isAdmin || isSuperAdminUser());
+        }
+
+        /* =====================================================================
+           3. CONNEXION, DÉCONNEXION & SUPPRESSION DE COMPTE
+           ===================================================================== */
+        let authMode = 'login';
+
+        function setAuthMode(mode) {
+            authMode = mode;
+            const loginBtn = document.getElementById('auth-tab-login');
+            const regBtn = document.getElementById('auth-tab-register');
+            const nameGroup = document.getElementById('auth-name-group');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            document.getElementById('auth-error-msg')?.classList.add('hidden');
+
+            if (mode === 'login') {
+                loginBtn.className = 'py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition';
+                regBtn.className = 'py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+                nameGroup.classList.add('hidden');
+                submitBtn.textContent = 'Se connecter';
+            } else {
+                regBtn.className = 'py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition';
+                loginBtn.className = 'py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition';
+                nameGroup.classList.remove('hidden');
+                submitBtn.textContent = 'Créer mon compte';
+            }
+        }
+
+        function showAuthError(msg) {
+            const el = document.getElementById('auth-error-msg');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        function activateSessionForAccount(key, record) {
+            currentAccountKey = key;
+            isGuestSession = false;
+            profile = {
+                ...createDefaultProfile(record.profile?.username || key, record.role || 'student', record.role === 'superadmin'),
+                ...(record.profile || {}),
+                role: record.role || record.profile?.role || 'student',
+                highScores: { ...DEFAULT_SCORES, ...(record.profile?.highScores || {}) },
+                miniGameScores: { ...DEFAULT_MG_SCORES, ...(record.profile?.miniGameScores || {}) }
+            };
+            if (profile.role === 'superadmin') profile.isAdmin = true;
+            highScores = profile.highScores;
+            markAccountOnline(key, true);
+            try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ type: 'account', key })); } catch (_) {}
+            openPortalApp();
+        }
+
+        function enterGuestMode() {
+            SoundFX.click();
+            currentAccountKey = null;
+            isGuestSession = true;
+            profile = createDefaultProfile('Invité 5e', 'student', false);
+            highScores = profile.highScores;
+            try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ type: 'guest' })); } catch (_) {}
+            openPortalApp();
+        }
+
+        function quickLoginDemo(username, password) {
+            SoundFX.click();
+            setAuthMode('login');
+            document.getElementById('auth-username').value = username;
+            document.getElementById('auth-password').value = password;
+            handleAuthSubmit({ preventDefault() {} });
+        }
+
+        function handleAuthSubmit(e) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            const rawId = (document.getElementById('auth-username')?.value || '').trim().toLowerCase();
+            const password = (document.getElementById('auth-password')?.value || '').trim();
+            const displayName = (document.getElementById('auth-display-name')?.value || '').trim();
+
+            if (!rawId || !password) {
+                showAuthError('Merci de renseigner un identifiant et un mot de passe.');
+                return;
+            }
+
+            const db = readAccountsDB();
+
+            if (authMode === 'login') {
+                const acc = db[rawId];
+                if (!acc || acc.password !== password) {
+                    SoundFX.wrong();
+                    showAuthError('Identifiant ou mot de passe incorrect.');
+                    return;
+                }
+                SoundFX.correct();
+                activateSessionForAccount(rawId, acc);
+            } else {
+                if (db[rawId]) {
+                    SoundFX.wrong();
+                    showAuthError('Cet identifiant existe déjà.');
+                    return;
+                }
+                if (password.length < 4) {
+                    showAuthError('Le mot de passe doit contenir au moins 4 caractères.');
+                    return;
+                }
+                const finalName = displayName || rawId;
+                const prof = createDefaultProfile(finalName, 'student', false);
+                db[rawId] = {
+                    key: rawId,
+                    password,
+                    role: 'student',
+                    online: true,
+                    lastLoginAt: Date.now(),
+                    lastSeenAt: Date.now(),
+                    profile: prof
+                };
+                writeAccountsDB(db);
+                SoundFX.correct();
+                activateSessionForAccount(rawId, db[rawId]);
+            }
+        }
+
+        function logoutCurrentUser() {
+            SoundFX.click();
+            if (!isGuestSession && currentAccountKey) {
+                markAccountOnline(currentAccountKey, false);
+            }
+            currentAccountKey = null;
+            isGuestSession = false;
+            try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+            document.getElementById('app').classList.add('hidden');
+            document.getElementById('app').classList.remove('flex');
+            document.getElementById('auth-screen').classList.remove('hidden');
+            setAuthMode('login');
+        }
+
+        let deleteConfirmPending = false;
+        function deleteCurrentAccount() {
+            if (isGuestSession || !currentAccountKey) {
+                const msg = document.getElementById('account-action-msg');
+                if (msg) {
+                    msg.textContent = 'En mode invité, aucun compte enregistré n\'existe.';
+                    msg.classList.remove('hidden');
+                }
+                return;
+            }
+            if (currentAccountKey === 'superadmin') {
+                const msg = document.getElementById('account-action-msg');
+                if (msg) {
+                    msg.textContent = 'Le compte principal superadmin ne peut pas être supprimé.';
+                    msg.classList.remove('hidden');
+                }
+                return;
+            }
+            const btn = document.getElementById('delete-account-btn');
+            if (!deleteConfirmPending) {
+                deleteConfirmPending = true;
+                if (btn) btn.textContent = 'Confirmer suppression';
+                setTimeout(() => {
+                    deleteConfirmPending = false;
+                    if (btn) btn.innerHTML = '<i class="fas fa-user-xmark mr-1"></i>Supprimer le compte';
+                }, 4000);
+                return;
+            }
+            const db = readAccountsDB();
+            delete db[currentAccountKey];
+            writeAccountsDB(db);
+            deleteConfirmPending = false;
+            SoundFX.wrong();
+            logoutCurrentUser();
+        }
+
+        function openPortalApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            const appEl = document.getElementById('app');
+            appEl.classList.remove('hidden');
+            appEl.classList.add('flex');
+            applyBackgroundTheme();
+            updateAdminUI();
+            updateMenuHighScores();
+            renderChatBox();
+            renderLeaderboard();
+            switchTab('play');
+        }
+
+        /* =====================================================================
+           4. TCHAT, CLASSEMENT & AMIS
+           ===================================================================== */
+        function readChatMessages() {
+            try {
+                const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+                if (!raw) {
+                    const starter = [
+                        { id: 'c1', author: 'Royal', avatar: '🦁', text: 'Salut tout le monde, prêt pour le quiz de 5e !', time: '14:05', ts: 1 },
+                        { id: 'c2', author: 'Dani', avatar: '🦊', text: 'Qui veut tester le mode Chrono 60s ?', time: '14:06', ts: 2 }
+                    ];
+                    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(starter));
+                    return starter;
+                }
+                const arr = JSON.parse(raw);
+                return Array.isArray(arr) ? arr : [];
+            } catch (_) { return []; }
+        }
+
+        function writeChatMessages(list) {
+            try { localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(list.slice(-80))); } catch (_) {}
+        }
+
+        function renderChatBox() {
+            const listEl = document.getElementById('portal-chat-list');
+            const counterEl = document.getElementById('chat-msg-counter');
+            if (!listEl) return;
+            const msgs = readChatMessages();
+            if (counterEl) counterEl.textContent = `${msgs.length} msg`;
+
+            if (!msgs.length) {
+                listEl.innerHTML = `<div class="text-slate-400 text-center py-5">Le tchat est vide.</div>`;
+                return;
+            }
+
+            const canModerate = isAnyAdminUser();
+            listEl.innerHTML = msgs.map(m => `
+                <div class="p-2.5 rounded-2xl bg-white/5 border border-white/10">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-bold ${m.isVip ? 'vip-gold-text' : 'text-amber-300'} truncate">${escapeHTML(m.avatar || '🦁')} ${escapeHTML(m.author)}</span>
+                        <span class="text-[10px] text-slate-400 flex items-center gap-1.5">
+                            <span>${escapeHTML(m.time || '')}</span>
+                            ${canModerate ? `<button type="button" onclick="deleteSingleChatMsg('${escapeHTML(m.id)}')" class="text-rose-400 hover:text-rose-200"><i class="fas fa-xmark"></i></button>` : ''}
+                        </span>
+                    </div>
+                    <p class="text-slate-100 break-words">${escapeHTML(m.text)}</p>
+                </div>
+            `).join('');
+            listEl.scrollTop = listEl.scrollHeight;
+        }
+
+        function sendPortalChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('portal-chat-input');
+            const text = (input?.value || '').trim();
+            if (!text) return;
+            const face = MASCOT_ITEMS.find(i => i.id === profile.equippedMascot?.face) || MASCOT_ITEMS[0];
+            const now = new Date();
+            const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const msgs = readChatMessages();
+            msgs.push({
+                id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                author: profile.username || 'Élève 5e',
+                avatar: face.emoji,
+                text,
+                time,
+                ts: Date.now(),
+                isVip: Boolean(isAnyAdminUser() && profile.adminMods?.goldName)
+            });
+            writeChatMessages(msgs);
+            input.value = '';
+            SoundFX.click();
+            renderChatBox();
+        }
+
+        function deleteSingleChatMsg(id) {
+            if (!isAnyAdminUser()) return;
+            const msgs = readChatMessages().filter(m => m.id !== id);
+            writeChatMessages(msgs);
+            SoundFX.click();
+            renderChatBox();
+        }
+
+        function clearChatHistory() {
+            SoundFX.click();
+            writeChatMessages([]);
+            renderChatBox();
+            if (isSuperAdminUser()) showSuperAdminToast('🧹 Tchat nettoyé par le Super Administrateur.');
+            else if (profile.isAdmin) showAdminToast('🧹 Tchat nettoyé.');
+        }
+
+        function renderLeaderboard() {
+            const lbEl = document.getElementById('portal-leaderboard-list');
+            if (!lbEl) return;
+            const db = readAccountsDB();
+            const rows = Object.values(db).map(rec => {
+                const hs = rec.profile?.highScores || {};
+                const best = Math.max(0, ...Object.keys(DEFAULT_SCORES).map(k => Number(hs[k] || 0)));
+                const face = MASCOT_ITEMS.find(i => i.id === rec.profile?.equippedMascot?.face) || MASCOT_ITEMS[0];
+                return {
+                    key: rec.key,
+                    username: rec.profile?.username || rec.key,
+                    avatar: face.emoji,
+                    bestScore: best,
+                    isSuper: rec.role === 'superadmin'
+                };
+            }).sort((a, b) => b.bestScore - a.bestScore);
+
+            if (!rows.length) {
+                lbEl.innerHTML = `<div class="text-slate-400 text-center py-2">Aucun joueur</div>`;
+                return;
+            }
+            lbEl.innerHTML = rows.slice(0, 8).map((r, i) => {
+                const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+                return `
+                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl ${r.key === currentAccountKey ? 'bg-indigo-600/25 border border-indigo-400/35' : 'bg-white/5'}">
+                        <span class="truncate font-semibold text-white">${medal} ${escapeHTML(r.avatar)} ${escapeHTML(r.username)} ${r.isSuper ? '🛡️' : ''}</span>
+                        <span class="font-arcade font-bold text-amber-300 ml-2">${r.bestScore}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFriendsScreen() {
+            const db = readAccountsDB();
+            const others = Object.values(db).filter(u => u.key !== currentAccountKey);
+            const dirEl = document.getElementById('friends-directory-list');
+            if (dirEl) {
+                dirEl.innerHTML = others.length ? others.map(u => `
+                    <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">
+                        <span class="font-bold text-white">${escapeHTML(u.profile?.username || u.key)}</span>
+                        <span class="text-[11px] ${u.online ? 'text-emerald-400' : 'text-slate-400'}">${u.online ? '🟢 En ligne' : '⚪ Hors ligne'}</span>
+                    </div>
+                `).join('') : `<div class="text-slate-400 text-center py-3">Aucun autre élève inscrit.</div>`;
+            }
+        }
+
+        /* =====================================================================
+           5. ADMIN & SUPER ADMINISTRATEUR
+           ===================================================================== */
+        function openCodeModal() {
+            SoundFX.click();
+            document.getElementById('secret-code-feedback')?.classList.add('hidden');
+            const inp = document.getElementById('secret-code-input');
+            if (inp) inp.value = '';
+            document.getElementById('code-modal')?.classList.remove('hidden');
+            setTimeout(() => inp?.focus(), 50);
+        }
+
+        function closeCodeModal() {
+            document.getElementById('code-modal')?.classList.add('hidden');
+        }
+
+        function submitSecretCode(e) {
+            e.preventDefault();
+            const code = (document.getElementById('secret-code-input')?.value || '').trim().toUpperCase();
+            const fb = document.getElementById('secret-code-feedback');
+            if (!fb) return;
+
+            if (code === 'INOVE') {
+                profile.isAdmin = true;
+                profile.coins = (profile.coins || 0) + 1000;
+                saveProfile();
+                updateAdminUI();
+                updateMenuHighScores();
+                SoundFX.finish(true);
+                fb.textContent = '👑 Code INOVE validé ! Accès Admin activé (+1 000 🪙).';
+                fb.className = 'text-xs font-bold text-center py-2 px-3 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                fb.classList.remove('hidden');
+                setTimeout(() => { closeCodeModal(); switchTab('admin'); }, 750);
+            } else {
+                SoundFX.wrong();
+                fb.textContent = '❌ Code invalide.';
+                fb.className = 'text-xs font-bold text-center py-2 px-3 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/40';
+                fb.classList.remove('hidden');
+            }
+        }
+
+        function updateAdminUI() {
+            const isSuper = isSuperAdminUser();
+            const isAdmin = Boolean(profile.isAdmin || isSuper);
+
+            document.getElementById('tab-admin')?.classList.toggle('hidden', !isAdmin);
+            document.getElementById('tab-superadmin')?.classList.toggle('hidden', !isSuper);
+            document.getElementById('admin-header-badge')?.classList.toggle('hidden', !isAdmin);
+            document.getElementById('superadmin-header-badge')?.classList.toggle('hidden', !isSuper);
+
+            const admCoins = document.getElementById('admin-coins-display');
+            if (admCoins) admCoins.textContent = profile.coins || 0;
+
+            const infEl = document.getElementById('admin-toggle-inf-lives');
+            if (infEl) infEl.checked = Boolean(profile.adminMods?.infiniteLives);
+
+            const revEl = document.getElementById('admin-toggle-reveal');
+            if (revEl) revEl.checked = Boolean(profile.adminMods?.revealAnswer);
+
+            const bar = document.getElementById('pinned-announcement-bar');
+            const txt = document.getElementById('pinned-announcement-text');
+            const closeBtn = document.getElementById('pinned-announcement-close');
+            if (bar && txt) {
+                if (profile.pinnedAnnouncement) {
+                    txt.textContent = profile.pinnedAnnouncement;
+                    bar.classList.remove('hidden');
+                    if (closeBtn) closeBtn.classList.toggle('hidden', !isAdmin);
+                } else {
+                    bar.classList.add('hidden');
+                }
+            }
+        }
+
+        function showAdminToast(msg) {
+            const t = document.getElementById('admin-toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2400);
+        }
+
+        function showSuperAdminToast(msg) {
+            const t = document.getElementById('superadmin-toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        function adminGiveCoins(amt) {
+            profile.coins = (profile.coins || 0) + amt;
+            saveProfile();
+            updateAdminUI();
+            updateMenuHighScores();
+            SoundFX.correct();
+            showAdminToast(`✅ +${amt} 🪙 ajoutées.`);
+        }
+
+        function adminUnlockAll() {
+            profile.ownedBg = BG_THEMES.map(t => t.id);
+            profile.ownedMascot = MASCOT_ITEMS.map(m => m.id);
+            saveProfile();
+            SoundFX.finish(true);
+            showAdminToast('✨ Tout débloqué !');
+        }
+
+        function toggleAdminMod(key, val) {
+            profile.adminMods = profile.adminMods || {};
+            profile.adminMods[key] = Boolean(val);
+            saveProfile();
+            SoundFX.click();
+        }
+
+        function adminPublishAnnouncement() {
+            const txt = (document.getElementById('admin-announcement-input')?.value || '').trim();
+            profile.pinnedAnnouncement = txt;
+            saveProfile();
+            updateAdminUI();
+            SoundFX.correct();
+            showAdminToast('📢 Annonce mise à jour.');
+        }
+
+        function adminClearAnnouncement() {
+            profile.pinnedAnnouncement = '';
+            saveProfile();
+            updateAdminUI();
+        }
+
+        function renderSuperAdminPanel() {
+            if (!isSuperAdminUser()) return;
+            const db = readAccountsDB();
+            const users = Object.values(db);
+            const onlineCount = users.filter(u => u.online).length;
+
+            document.getElementById('sa-total-users').textContent = users.length;
+            document.getElementById('sa-online-users').textContent = onlineCount;
+
+            const listEl = document.getElementById('sa-users-list');
+            if (!listEl) return;
+
+            listEl.innerHTML = users.map(u => {
+                const isSA = u.role === 'superadmin';
+                const best = Math.max(0, ...Object.keys(DEFAULT_SCORES).map(k => Number(u.profile?.highScores?.[k] || 0)));
+                const connTime = u.lastLoginAt ? formatDateTime(u.lastLoginAt) : (u.lastSeenAt ? formatDateTime(u.lastSeenAt) : 'Jamais connecté');
+                return `
+                    <div class="p-3 rounded-xl bg-black/25 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2 font-bold text-white">
+                                <span>${u.online ? '🟢' : '⚪'}</span>
+                                <span>${escapeHTML(u.profile?.username || u.key)}</span>
+                                <span class="text-slate-400 font-mono text-[11px]">(@${escapeHTML(u.key)})</span>
+                                <span class="px-2 py-0.5 rounded-md text-[10px] ${isSA ? 'bg-rose-500/25 text-rose-300 border border-rose-400/30' : 'bg-indigo-500/20 text-indigo-300'}">${isSA ? 'SUPER ADMIN' : 'ÉLÈVE'}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-300 mt-1">
+                                ${u.online ? '<strong class="text-emerald-400">Connecté</strong>' : '<strong class="text-slate-400">Hors ligne</strong>'} • Dernière connexion : <strong class="text-amber-200">${escapeHTML(connTime)}</strong> • Record : <strong>${best}</strong> • 🪙 <strong>${Number(u.profile?.coins || 0)}</strong>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${!isSA ? `<button type="button" onclick="promoteToSuperAdmin('${escapeHTML(u.key)}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 font-bold text-[11px]">Promouvoir SA</button>` : ''}
+                            ${u.key !== 'superadmin' && u.key !== currentAccountKey ? `<button type="button" onclick="superAdminDeleteUser('${escapeHTML(u.key)}')" class="px-2.5 py-1 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 font-bold text-[11px]">Supprimer</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function promoteToSuperAdmin(targetKey) {
+            if (!isSuperAdminUser()) return;
+            const db = readAccountsDB();
+            if (!db[targetKey]) return;
+            db[targetKey].role = 'superadmin';
+            db[targetKey].profile = { ...(db[targetKey].profile || createDefaultProfile(targetKey)), role: 'superadmin', isAdmin: true };
+            writeAccountsDB(db);
+            SoundFX.correct();
+            showSuperAdminToast(`🛡️ ${targetKey} est désormais Super Administrateur.`);
+            renderSuperAdminPanel();
+            renderLeaderboard();
+        }
+
+        function superAdminDeleteUser(targetKey) {
+            if (!isSuperAdminUser() || targetKey === 'superadmin' || targetKey === currentAccountKey) return;
+            const db = readAccountsDB();
+            delete db[targetKey];
+            writeAccountsDB(db);
+            SoundFX.click();
+            showSuperAdminToast(`🗑️ Compte @${targetKey} supprimé.`);
+            renderSuperAdminPanel();
+            renderLeaderboard();
+        }
+
+        function superAdminCreateUser(e) {
+            e.preventDefault();
+            if (!isSuperAdminUser()) return;
+            const key = (document.getElementById('sa-new-username')?.value || '').trim().toLowerCase();
+            const display = (document.getElementById('sa-new-display')?.value || '').trim() || key;
+            const password = (document.getElementById('sa-new-password')?.value || '').trim();
+            const role = document.getElementById('sa-new-role')?.value || 'superadmin';
+            if (!key || !password) return;
+
+            const db = readAccountsDB();
+            if (db[key]) {
+                showSuperAdminToast('⚠️ Cet identifiant existe déjà.');
+                return;
+            }
+            const prof = createDefaultProfile(display, role, role === 'superadmin');
+            if (role === 'superadmin') prof.coins = 1000;
+            db[key] = {
+                key,
+                password,
+                role,
+                online: false,
+                lastLoginAt: 0,
+                lastSeenAt: 0,
+                profile: prof
+            };
+            writeAccountsDB(db);
+            e.target.reset();
+            SoundFX.correct();
+            showSuperAdminToast(`✅ Compte ${role === 'superadmin' ? 'Super Admin' : 'Élève'} @${key} créé !`);
+            renderSuperAdminPanel();
+            renderLeaderboard();
+        }
+
+        function superAdminCreateQuiz(e) {
+            e.preventDefault();
+            if (!isSuperAdminUser()) return;
+            const cat = document.getElementById('sa-q-category').value;
+            const tag = '🛡️ ' + document.getElementById('sa-q-tag').value.trim();
+            const question = document.getElementById('sa-q-text').value.trim();
+            const options = [
+                document.getElementById('sa-q-opt0').value.trim(),
+                document.getElementById('sa-q-opt1').value.trim(),
+                document.getElementById('sa-q-opt2').value.trim(),
+                document.getElementById('sa-q-opt3').value.trim()
+            ];
+            const tip = document.getElementById('sa-q-tip').value.trim();
+            saveGlobalCustomQuestion({ category: cat, tag, question, options, answer: 0, tip });
+            e.target.reset();
+            SoundFX.finish(true);
+            showSuperAdminToast(`📚 Nouvelle question envoyée dans la matière ${cat.toUpperCase()} !`);
+        }
+
+        /* =====================================================================
+           6. NAVIGATION, BOUTIQUE, RÉVISION & COMPTE
+           ===================================================================== */
+        function applyBackgroundTheme() {
+            const theme = BG_THEMES.find(t => t.id === profile.equippedBg) || BG_THEMES[0];
+            document.body.style.background = theme.style;
+            const root = document.documentElement;
+            root.style.setProperty('--portal-bg', theme.shell);
+            root.style.setProperty('--portal-surface', theme.surface);
+            root.style.setProperty('--portal-card', theme.card);
+        }
+
+        function renderMascotAvatars() {
+            const face = MASCOT_ITEMS.find(i => i.id === profile.equippedMascot?.face) || MASCOT_ITEMS[0];
+            const hat = MASCOT_ITEMS.find(i => i.id === profile.equippedMascot?.hat) || MASCOT_ITEMS[5];
+            const badge = MASCOT_ITEMS.find(i => i.id === profile.equippedMascot?.badge) || MASCOT_ITEMS[8];
+            ['menu', 'account', 'header'].forEach(p => {
+                const fEl = document.getElementById(`mascot-face-${p}`);
+                const hEl = document.getElementById(`mascot-hat-${p}`);
+                const bEl = document.getElementById(`mascot-badge-${p}`);
+                if (fEl) fEl.textContent = face.emoji;
+                if (hEl) { hEl.textContent = hat.emoji; hEl.classList.toggle('hidden', !hat.emoji); }
+                if (bEl) { bEl.textContent = badge.emoji; bEl.classList.toggle('hidden', !badge.emoji); }
+            });
+            const uname = profile.username || 'Élève de 5e';
+            const mName = document.getElementById('menu-username');
+            const hName = document.getElementById('header-username');
+            if (mName) mName.textContent = uname;
+            if (hName) hName.textContent = uname;
+        }
+
+        function updateMenuHighScores() {
+            Object.keys(DEFAULT_SCORES).forEach(k => {
+                const v = highScores[k] || 0;
+                const el = document.getElementById(`best-${k}`);
+                if (el) el.textContent = v;
+                const sEl = document.getElementById(`side-best-${k}`);
+                if (sEl) sEl.textContent = v;
+            });
+            renderMascotAvatars();
+            const bestMax = Math.max(0, ...Object.keys(DEFAULT_SCORES).map(k => Number(highScores[k] || 0)));
+            document.getElementById('header-coins').textContent = profile.coins || 0;
+            document.getElementById('header-highscore').textContent = bestMax;
+            document.getElementById('account-coins').textContent = `${profile.coins || 0} 🪙`;
+            document.getElementById('account-best').textContent = bestMax;
+            document.getElementById('account-total-correct').textContent = profile.totalCorrect || 0;
+
+            const grid = document.getElementById('account-scores-grid');
+            if (grid) {
+                grid.innerHTML = Object.keys(DEFAULT_SCORES).map(k => `
+                    <div class="portal-panel rounded-xl p-2.5 flex items-center justify-between">
+                        <span class="font-semibold text-slate-300 truncate pr-2">${MODE_CONFIG[k]?.name || k}</span>
+                        <span class="font-arcade font-bold text-indigo-300">${highScores[k] || 0}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function saveUsername() {
+            const val = (document.getElementById('account-username-input')?.value || '').trim();
+            profile.username = val || 'Élève de 5e';
+            saveProfile();
+            renderMascotAvatars();
+            SoundFX.correct();
+            const m = document.getElementById('account-saved-msg');
+            if (m) { m.classList.remove('hidden'); setTimeout(() => m.classList.add('hidden'), 1800); }
+        }
+
+        function renderShop() {
+            document.getElementById('shop-coins').textContent = profile.coins || 0;
+            document.getElementById('bg-themes-grid').innerHTML = BG_THEMES.map(t => {
+                const owned = profile.ownedBg.includes(t.id);
+                const eq = profile.equippedBg === t.id;
+                return `
+                    <div class="p-3.5 rounded-2xl border ${eq ? 'border-emerald-400/60 bg-emerald-500/10' : 'border-white/10 bg-[#252547]'} flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl shrink-0" style="background:${t.swatch}"></div>
+                            <div class="min-w-0"><div class="font-bold text-sm text-white truncate">${t.name}</div><div class="text-[11px] text-slate-400 truncate">${t.desc}</div></div>
+                        </div>
+                        <button type="button" onclick="buyBg('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${eq ? 'bg-emerald-600 text-white' : owned ? 'bg-white/10 text-white' : 'bg-amber-500 text-slate-950'}">${eq ? 'Équipé' : owned ? 'Équiper' : `${t.price} 🪙`}</button>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('mascot-items-grid').innerHTML = MASCOT_ITEMS.map(item => {
+                const owned = profile.ownedMascot.includes(item.id);
+                const eq = profile.equippedMascot[item.slot] === item.id;
+                return `
+                    <div class="p-3.5 rounded-2xl border ${eq ? 'border-indigo-400/60 bg-indigo-500/15' : 'border-white/10 bg-[#252547]'} flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-[#1c1c36] flex items-center justify-center text-2xl shrink-0">${item.emoji || '✨'}</div>
+                            <div class="min-w-0"><div class="font-bold text-sm text-white truncate">${item.name}</div><div class="text-[11px] text-slate-400 truncate">${item.desc}</div></div>
+                        </div>
+                        <button type="button" onclick="buyMascot('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${eq ? 'bg-indigo-600 text-white' : owned ? 'bg-white/10 text-white' : 'bg-indigo-500 text-white'}">${eq ? 'Équipé' : owned ? 'Équiper' : `${item.price} 🪙`}</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function buyBg(id) {
+            const t = BG_THEMES.find(x => x.id === id);
+            if (!t) return;
+            if (profile.ownedBg.includes(id)) { profile.equippedBg = id; applyBackgroundTheme(); saveProfile(); renderShop(); return; }
+            if ((profile.coins || 0) < t.price) { SoundFX.wrong(); return; }
+            profile.coins -= t.price; profile.ownedBg.push(id); profile.equippedBg = id;
+            applyBackgroundTheme(); saveProfile(); updateMenuHighScores(); SoundFX.correct(); renderShop();
+        }
+
+        function buyMascot(id) {
+            const m = MASCOT_ITEMS.find(x => x.id === id);
+            if (!m) return;
+            if (profile.ownedMascot.includes(id)) { profile.equippedMascot[m.slot] = id; saveProfile(); renderMascotAvatars(); renderShop(); return; }
+            if ((profile.coins || 0) < m.price) { SoundFX.wrong(); return; }
+            profile.coins -= m.price; profile.ownedMascot.push(id); profile.equippedMascot[m.slot] = id;
+            saveProfile(); updateMenuHighScores(); SoundFX.correct(); renderShop();
+        }
+
+        let reviewFilter = 'all';
+        function setReviewFilter(f) { reviewFilter = f; renderReview(); }
+        function renderReview() {
+            document.getElementById('review-mistakes-count').textContent = profile.savedMistakes.length;
+            const items = reviewFilter === 'mistakes'
+                ? profile.savedMistakes
+                : getQuestionBank().map(q => ({ tag: q.tag, question: q.question, correctAnswer: q.options[q.answer], tip: q.tip }));
+            document.getElementById('review-cards-list').innerHTML = items.length ? items.map(it => `
+                <div class="p-4 rounded-2xl portal-panel">
+                    <div class="text-[10px] font-bold uppercase text-teal-300 mb-1">${escapeHTML(it.tag)}</div>
+                    <div class="font-bold text-sm text-white">${escapeHTML(it.question)}</div>
+                    <div class="text-xs font-bold text-emerald-400 mt-1">✓ ${escapeHTML(it.correctAnswer)}</div>
+                    <p class="text-xs text-slate-300 mt-1">${escapeHTML(it.tip)}</p>
+                </div>
+            `).join('') : `<div class="col-span-full text-center py-8 text-slate-400 text-xs">Aucune fiche ici.</div>`;
+        }
+
+        function setPortalFilter(groupKey) {
+            SoundFX.click();
+            document.querySelectorAll('.portal-game-card').forEach(c => {
+                c.classList.toggle('hidden', groupKey !== 'all' && c.dataset.group !== groupKey);
+            });
+        }
+        function resetPortalFilters() {
+            const s = document.getElementById('portal-search-input');
+            if (s) s.value = '';
+            setPortalFilter('all');
+        }
+        function filterPortalCards() {
+            const q = (document.getElementById('portal-search-input')?.value || '').trim().toLowerCase();
+            document.querySelectorAll('.portal-game-card').forEach(c => {
+                c.classList.toggle('hidden', Boolean(q) && !c.textContent.toLowerCase().includes(q));
+            });
+        }
+
+        function switchScreen(id) {
+            ['screen-menu', 'screen-minigames', 'screen-shop', 'screen-review', 'screen-friends', 'screen-account', 'screen-admin', 'screen-superadmin', 'screen-game', 'screen-summary'].forEach(s => {
+                document.getElementById(s)?.classList.add('hidden');
+            });
+            document.getElementById('main-tabs')?.classList.toggle('hidden', id === 'screen-game');
+            const target = document.getElementById(id);
+            target.classList.remove('hidden');
+            target.classList.remove('animate-pop-in');
+            void target.offsetWidth;
+            target.classList.add('animate-pop-in');
+        }
+
+        function switchTab(tab) {
+            SoundFX.click();
+            if (typeof stopMiniGame === 'function') stopMiniGame();
+            const map = {
+                play: 'screen-menu', minigames: 'screen-minigames', shop: 'screen-shop',
+                review: 'screen-review', friends: 'screen-friends', account: 'screen-account',
+                admin: 'screen-admin', superadmin: 'screen-superadmin'
+            };
+            switchScreen(map[tab] || 'screen-menu');
+            if (tab === 'play') { updateMenuHighScores(); renderChatBox(); renderLeaderboard(); }
+            if (tab === 'minigames') renderMiniGamesLobby();
+            if (tab === 'shop') renderShop();
+            if (tab === 'review') renderReview();
+            if (tab === 'friends') renderFriendsScreen();
+            if (tab === 'account') {
+                updateMenuHighScores();
+                const inp = document.getElementById('account-username-input');
+                if (inp) inp.value = profile.username || '';
+            }
+            if (tab === 'admin') updateAdminUI();
+            if (tab === 'superadmin') renderSuperAdminPanel();
+        }
+
+        function returnToMenu() {
+            clearInterval(state.timerInterval);
+            switchTab('play');
+        }
+
+        function toggleMute() {
+            SoundFX.toggleMute();
+            const ic = document.getElementById('mute-icon');
+            if (ic) ic.className = SoundFX.isMuted() ? 'fas fa-volume-mute text-sm text-rose-400' : 'fas fa-volume-up text-sm text-slate-200';
+        }
+
+        /* =====================================================================
+           7. MOTEUR DE QUIZ & BILAN
+           ===================================================================== */
+        let state = {
+            mode: 'english', questions: [], currentIndex: 0, score: 0, coinsEarned: 0,
+            streak: 0, lives: 3, correctCount: 0, answeredCount: 0, isAnswered: false,
+            timerInterval: null, timeLeft: 20, maxTime: 20
+        };
+
+        function startGame(mode) {
+            SoundFX.click();
+            clearInterval(state.timerInterval);
+            const cfg = MODE_CONFIG[mode];
+            const bank = getQuestionBank();
+            const poolSource = (mode === 'arcade' || mode === 'quiz' || mode === 'chrono') ? bank : bank.filter(q => q.category === mode);
+            const pool = shuffleArray(poolSource.length ? poolSource : bank).slice(0, cfg.totalQuestions).map(q => {
+                const opts = shuffleArray(q.options.map((t, i) => ({ text: t, ok: i === q.answer })));
+                return { ...q, shuffledOptions: opts, correctIndex: opts.findIndex(o => o.ok) };
+            });
+
+            state = {
+                mode, questions: pool, currentIndex: 0, score: 0, coinsEarned: 0,
+                streak: 0, lives: 3, correctCount: 0, answeredCount: 0, isAnswered: false,
+                timerInterval: null, timeLeft: cfg.timePerQuestion, maxTime: cfg.timePerQuestion
+            };
+
+            document.getElementById('hud-mode-badge').textContent = cfg.name;
+            switchScreen('screen-game');
+            loadQuestion();
+
+            if (mode === 'arcade' || mode === 'chrono') startArcadeTimer(cfg.timePerQuestion);
+        }
+
+        function replayCurrentMode() { startGame(state.mode); }
+
+        function loadQuestion() {
+            if (state.currentIndex >= state.questions.length) { endGame(); return; }
+            state.isAnswered = false;
+            const q = state.questions[state.currentIndex];
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('question-category-tag').textContent = q.tag;
+            document.getElementById('question-text').textContent = q.question;
+            document.getElementById('question-speak-btn')?.classList.toggle('hidden', q.category !== 'english');
+            document.getElementById('hud-progress-text').textContent = `Question ${state.currentIndex + 1} / ${state.questions.length}`;
+            document.getElementById('hud-score').textContent = state.score;
+
+            const infLives = Boolean(isAnyAdminUser() && profile.adminMods?.infiniteLives);
+            document.getElementById('hud-left').innerHTML = (state.mode === 'arcade' || state.mode === 'chrono')
+                ? `<i class="fas fa-stopwatch text-rose-400"></i> <span id="arcade-clock" class="font-arcade font-bold text-white">${Math.ceil(state.timeLeft)}s</span>`
+                : (infLives || state.mode === 'quiz')
+                    ? `<span class="font-arcade font-bold text-emerald-300 text-xs">∞ ❤️</span>`
+                    : `<span class="text-rose-400 font-bold text-xs">${'❤️'.repeat(Math.max(0, state.lives))}</span>`;
+
+            const reveal = Boolean(isAnyAdminUser() && profile.adminMods?.revealAnswer);
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            ['A', 'B', 'C', 'D'].forEach((L, idx) => {
+                const opt = q.shuffledOptions[idx];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn btn-arcade w-full text-left p-4 rounded-2xl bg-[#252547] hover:bg-[#31315e] border border-white/10 border-b-slate-950 flex items-center gap-3 font-semibold text-white text-sm';
+                btn.onclick = () => handleAnswer(idx);
+                btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-[#1c1c36] text-indigo-300 font-arcade font-bold flex items-center justify-center">${L}</span><span class="flex-1">${escapeHTML(opt.text)}</span>${reveal && idx === q.correctIndex ? '<span>⭐</span>' : ''}`;
+                grid.appendChild(btn);
+            });
+
+            if (state.mode !== 'quiz' && state.mode !== 'arcade' && state.mode !== 'chrono') startQuestionTimer();
+        }
+
+        function startQuestionTimer() {
+            clearInterval(state.timerInterval);
+            state.timeLeft = state.maxTime;
+            state.timerInterval = setInterval(() => {
+                if (state.isAnswered) return;
+                state.timeLeft -= 0.1;
+                document.getElementById('timer-bar').style.width = `${Math.max(0, (state.timeLeft / state.maxTime) * 100)}%`;
+                if (state.timeLeft <= 0) { clearInterval(state.timerInterval); handleAnswer(-1, true); }
+            }, 100);
+        }
+
+        function startArcadeTimer(dur) {
+            clearInterval(state.timerInterval);
+            state.timeLeft = dur; state.maxTime = dur;
+            state.timerInterval = setInterval(() => {
+                state.timeLeft -= 0.1;
+                document.getElementById('timer-bar').style.width = `${Math.max(0, (state.timeLeft / state.maxTime) * 100)}%`;
+                const clk = document.getElementById('arcade-clock');
+                if (clk) clk.textContent = `${Math.max(0, Math.ceil(state.timeLeft))}s`;
+                if (state.timeLeft <= 0) { clearInterval(state.timerInterval); endGame(); }
+            }, 100);
+        }
+
+        function handleAnswer(idx, isTimeout = false) {
+            if (state.isAnswered) return;
+            state.isAnswered = true;
+            state.answeredCount++;
+            if (state.mode !== 'quiz' && state.mode !== 'arcade' && state.mode !== 'chrono') clearInterval(state.timerInterval);
+
+            const q = state.questions[state.currentIndex];
+            const ok = !isTimeout && idx === q.correctIndex;
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach((b, i) => {
+                b.disabled = true;
+                if (i === q.correctIndex) b.className = 'option-btn w-full text-left p-4 rounded-2xl bg-emerald-600 text-white border border-emerald-400 flex items-center gap-3 font-bold text-sm';
+                else if (i === idx && !ok) b.className = 'option-btn w-full text-left p-4 rounded-2xl bg-rose-600 text-white border border-rose-400 flex items-center gap-3 font-bold text-sm';
+                else b.classList.add('opacity-45');
+            });
+
+            const fb = document.getElementById('feedback-box');
+            const infLives = Boolean(isAnyAdminUser() && profile.adminMods?.infiniteLives);
+
+            if (ok) {
+                state.correctCount++; state.streak++;
+                const pts = 120 + Math.min(state.streak, 5) * 20;
+                const cGain = 10;
+                state.score += pts; state.coinsEarned += cGain;
+                profile.coins = (profile.coins || 0) + cGain;
+                profile.totalCorrect = (profile.totalCorrect || 0) + 1;
+                saveProfile();
+                SoundFX.correct();
+                fb.className = 'rounded-2xl p-4 border border-emerald-400/40 bg-emerald-500/15 text-emerald-100 mb-4 animate-pop-in';
+                document.getElementById('feedback-icon').className = 'w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center';
+                document.getElementById('feedback-icon').innerHTML = '<i class="fas fa-check"></i>';
+                document.getElementById('feedback-title').textContent = 'Bonne réponse !';
+            } else {
+                state.streak = 0;
+                if (!infLives && state.mode !== 'quiz' && state.mode !== 'arcade' && state.mode !== 'chrono') state.lives--;
+                if (!profile.savedMistakes.some(m => m.question === q.question)) {
+                    profile.savedMistakes.unshift({ tag: q.tag, question: q.question, correctAnswer: q.options[q.answer], tip: q.tip });
+                    saveProfile();
+                }
+                SoundFX.wrong();
+                fb.className = 'rounded-2xl p-4 border border-rose-400/40 bg-rose-500/15 text-rose-100 mb-4 animate-pop-in';
+                document.getElementById('feedback-icon').className = 'w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center';
+                document.getElementById('feedback-icon').innerHTML = '<i class="fas fa-xmark"></i>';
+                document.getElementById('feedback-title').textContent = isTimeout ? 'Temps écoulé !' : 'Mauvaise réponse';
+            }
+
+            document.getElementById('hud-score').textContent = state.score;
+            document.getElementById('feedback-tip').textContent = q.tip;
+            fb.classList.remove('hidden');
+
+            if (state.mode === 'arcade' || state.mode === 'chrono') {
+                setTimeout(() => { if (state.isAnswered && state.timeLeft > 0) nextQuestion(); }, 1100);
+            }
+        }
+
+        function nextQuestion() {
+            const infLives = Boolean(isAnyAdminUser() && profile.adminMods?.infiniteLives);
+            if (!infLives && state.mode !== 'quiz' && state.mode !== 'arcade' && state.mode !== 'chrono' && state.lives <= 0) {
+                endGame(); return;
+            }
+            state.currentIndex++;
+            if (state.currentIndex >= state.questions.length) endGame();
+            else loadQuestion();
+        }
+
+        function endGame() {
+            clearInterval(state.timerInterval);
+            if (state.score > (highScores[state.mode] || 0)) {
+                highScores[state.mode] = state.score;
+                saveProfile();
+            }
+            updateMenuHighScores();
+            const acc = state.answeredCount ? Math.round((state.correctCount / state.answeredCount) * 100) : 0;
+            document.getElementById('rank-letter').textContent = acc >= 85 ? 'S' : acc >= 65 ? 'A' : acc >= 40 ? 'B' : 'C';
+            document.getElementById('rank-comment').textContent = `Score : ${state.score} pts • Précision : ${acc}%`;
+            document.getElementById('summary-score').textContent = state.score;
+            document.getElementById('summary-coins').textContent = `+${state.coinsEarned} 🪙`;
+            document.getElementById('summary-accuracy').textContent = `${acc}%`;
+            SoundFX.finish(acc >= 65);
+            switchScreen('screen-summary');
+        }
+
+        /* =====================================================================
+           8. MINI-JEUX (DOM + CANVAS)
+           ===================================================================== */
+        let mgLoop = { running: false, raf: null, timer: null, key: null, score: 0, ctrl: null };
+        function stopMiniGame() {
+            mgLoop.running = false;
+            if (mgLoop.raf) cancelAnimationFrame(mgLoop.raf);
+            if (mgLoop.timer) clearInterval(mgLoop.timer);
+            mgLoop.raf = null; mgLoop.timer = null; mgLoop.ctrl = null;
+        }
+        function mgControl(d) { if (typeof mgLoop.ctrl === 'function') mgLoop.ctrl(d); }
+        function exitMiniGame() { stopMiniGame(); renderMiniGamesLobby(); }
+        function restartActiveMiniGame() { if (mgLoop.key) launchMiniGame(mgLoop.key); }
+
+        function renderMiniGamesLobby() {
+            stopMiniGame();
+            const s = profile.miniGameScores || DEFAULT_MG_SCORES;
+            Object.keys(DEFAULT_MG_SCORES).forEach(k => {
+                const el = document.getElementById(`mg-best-${k}`);
+                if (el) el.textContent = s[k] || 0;
+            });
+            document.getElementById('minigames-coins').textContent = profile.coins || 0;
+            document.getElementById('minigames-lobby').classList.remove('hidden');
+            document.getElementById('minigames-arena').classList.add('hidden');
+        }
+
+        function finishMiniGame(finalScore, title = 'Partie terminée !') {
+            if (!mgLoop.running) return;
+            stopMiniGame();
+            profile.miniGameScores = profile.miniGameScores || { ...DEFAULT_MG_SCORES };
+            if (finalScore > (profile.miniGameScores[mgLoop.key] || 0)) {
+                profile.miniGameScores[mgLoop.key] = finalScore;
+            }
+            const gain = Math.max(5, Math.floor(finalScore / 25) + 5);
+            profile.coins = (profile.coins || 0) + gain;
+            saveProfile();
+            updateMenuHighScores();
+            document.getElementById('minigames-coins').textContent = profile.coins;
+            document.getElementById('mg-gameover-title').textContent = `${title} (${finalScore} pts)`;
+            document.getElementById('mg-gameover-desc').textContent = `+${gain} 🪙 gagnées !`;
+            document.getElementById('mg-gameover-banner').classList.remove('hidden');
+            SoundFX.finish(true);
+        }
+
+        function launchMiniGame(key) {
+            stopMiniGame();
+            mgLoop.key = key; mgLoop.running = true; mgLoop.score = 0;
+            document.getElementById('minigames-lobby').classList.add('hidden');
+            document.getElementById('minigames-arena').classList.remove('hidden');
+            document.getElementById('mg-gameover-banner').classList.add('hidden');
+            document.getElementById('mg-active-score').textContent = '0';
+            document.getElementById('mg-touch-controls').classList.add('hidden');
+
+            const cWrap = document.getElementById('mg-canvas-wrapper');
+            const dWrap = document.getElementById('mg-dom-wrapper');
+            if (['en_verbs', 'en_builder', 'memory'].includes(key)) {
+                cWrap.classList.add('hidden'); dWrap.classList.remove('hidden');
+                if (key === 'en_verbs') startVerbsMini(dWrap);
+                if (key === 'en_builder') startBuilderMini(dWrap);
+                if (key === 'memory') startMemoryMini(dWrap);
+            } else {
+                dWrap.classList.add('hidden'); cWrap.classList.remove('hidden');
+                const canvas = document.getElementById('mg-canvas');
+                if (key === 'fruit') startFruitMini(canvas);
+                if (key === 'flappy') startFlappyMini(canvas);
+                if (key === 'snake') { document.getElementById('mg-touch-controls').classList.remove('hidden'); startSnakeMini(canvas); }
+            }
+        }
+
+        function startVerbsMini(wrap) {
+            const verbs = [
+                { inf: 'BUY', fr: 'acheter', ok: 'bought', bad: ['buyed', 'brought', 'built'] },
+                { inf: 'GO', fr: 'aller', ok: 'went', bad: ['goed', 'gone', 'goes'] },
+                { inf: 'EAT', fr: 'manger', ok: 'ate', bad: ['eated', 'eaten', 'eight'] },
+                { inf: 'SWIM', fr: 'nager', ok: 'swam', bad: ['swimmed', 'swum', 'swim'] },
+                { inf: 'WRITE', fr: 'écrire', ok: 'wrote', bad: ['writed', 'written', 'writes'] }
+            ];
+            let score = 0, t = 35, cur = null;
+            document.getElementById('mg-active-extra').textContent = `⏱️ ${t}s`;
+            function draw() {
+                cur = verbs[Math.floor(Math.random() * verbs.length)];
+                const opts = shuffleArray([cur.ok, ...cur.bad]);
+                wrap.innerHTML = `<div class="text-center space-y-4"><div class="p-4 rounded-2xl bg-[#1c1c36]"><div class="font-arcade text-3xl text-white">${cur.inf}</div><div class="text-xs text-slate-400">${cur.fr}</div></div><div class="grid grid-cols-2 gap-3">${opts.map(o => `<button type="button" onclick="pickVerbMini('${o}')" class="btn-arcade py-3.5 rounded-2xl bg-[#252547] font-arcade font-bold text-white border-b-slate-950">${o}</button>`).join('')}</div></div>`;
+            }
+            window.pickVerbMini = (o) => {
+                if (!mgLoop.running) return;
+                if (o === cur.ok) { score += 20; SoundFX.correct(); speakEnglishText(cur.ok); }
+                else { t = Math.max(1, t - 2); SoundFX.wrong(); }
+                document.getElementById('mg-active-score').textContent = score;
+                draw();
+            };
+            draw();
+            mgLoop.timer = setInterval(() => {
+                t--; document.getElementById('mg-active-extra').textContent = `⏱️ ${t}s`;
+                if (t <= 0) finishMiniGame(score, '⚡ Speed Verbes fini !');
+            }, 1000);
+        }
+
+        function startBuilderMini(wrap) {
+            const list = [
+                { fr: 'Sarah va à l\'école en bus.', words: ['Sarah', 'goes', 'to', 'school', 'by', 'bus'] },
+                { fr: 'Tom joue de la guitare maintenant.', words: ['Tom', 'is', 'playing', 'the', 'guitar', 'now'] },
+                { fr: 'Nous sommes allés au cinéma hier.', words: ['We', 'went', 'to', 'the', 'cinema', 'yesterday'] }
+            ];
+            let idx = 0, score = 0, chosen = [], pool = [];
+            function setupRound() {
+                if (idx >= list.length) { finishMiniGame(score, '🧩 Phrases complétées !'); return; }
+                chosen = []; pool = shuffleArray([...list[idx].words]);
+                render();
+            }
+            function render() {
+                wrap.innerHTML = `<div class="space-y-4 text-center"><div class="p-4 rounded-2xl bg-[#1c1c36] font-bold text-white">${list[idx].fr}</div><div class="min-h-[54px] p-3 rounded-2xl bg-black/30 flex flex-wrap justify-center gap-2">${chosen.map(w => `<span class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-bold text-xs">${w}</span>`).join('')}</div><div class="flex flex-wrap justify-center gap-2">${pool.map((w, i) => `<button type="button" ${chosen.includes(i) ? 'disabled' : ''} onclick="addWordMini(${i})" class="px-3 py-1.5 rounded-xl text-xs font-bold ${chosen.includes(i) ? 'bg-white/5 text-slate-600' : 'bg-[#252547] text-white'}">${w}</button>`).join('')}</div><button type="button" onclick="checkBuilderMini()" class="btn-arcade px-5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs border-b-emerald-700">Valider</button></div>`;
+            }
+            window.addWordMini = (i) => { chosen.push(i); SoundFX.click(); render(); };
+            window.checkBuilderMini = () => {
+                const target = list[idx].words.join(' ');
+                const attempt = chosen.map(i => pool[i]).join(' ');
+                if (attempt === target) { score += 50; idx++; SoundFX.correct(); speakEnglishText(target); document.getElementById('mg-active-score').textContent = score; setupRound(); }
+                else { chosen = []; SoundFX.wrong(); render(); }
+            };
+            setupRound();
+        }
+
+        function startMemoryMini(wrap) {
+            const deck = shuffleArray(['🦁', '🚀', '🎓', '🌍', '⚡', '💎', '🦁', '🚀', '🎓', '🌍', '⚡', '💎']);
+            let flip = [], found = 0, score = 0, lock = false;
+            wrap.innerHTML = `<div class="grid grid-cols-4 gap-2.5">${deck.map((_, i) => `<button type="button" id="mcard-${i}" onclick="flipMini(${i})" class="h-20 rounded-2xl bg-[#1c1c36] border border-white/15 text-3xl flex items-center justify-center">❓</button>`).join('')}</div>`;
+            window.flipMini = (i) => {
+                if (!mgLoop.running || lock || flip.includes(i)) return;
+                const b = document.getElementById(`mcard-${i}`);
+                if (!b || b.dataset.done) return;
+                b.textContent = deck[i]; flip.push(i); SoundFX.click();
+                if (flip.length === 2) {
+                    lock = true;
+                    const [a, c] = flip, ba = document.getElementById(`mcard-${a}`), bc = document.getElementById(`mcard-${c}`);
+                    if (deck[a] === deck[c]) {
+                        ba.dataset.done = bc.dataset.done = '1'; found++; score += 35;
+                        document.getElementById('mg-active-score').textContent = score;
+                        SoundFX.correct(); flip = []; lock = false;
+                        if (found === 6) finishMiniGame(score + 40, '🧠 Memory réussi !');
+                    } else {
+                        setTimeout(() => { ba.textContent = bc.textContent = '❓'; flip = []; lock = false; }, 600);
+                    }
+                }
+            };
+        }
+
+        function startFruitMini(canvas) {
+            const ctx = canvas.getContext('2d');
+            const fruits = ['🍉', '🍎', '🍊', '🍓'];
+            let items = [], score = 0, lives = 3, f = 0;
+            function spawn() {
+                const bomb = Math.random() < 0.22;
+                items.push({ x: 80 + Math.random() * (canvas.width - 160), y: canvas.height + 20, vx: (Math.random() - 0.5) * 3, vy: -(9 + Math.random() * 2.5), em: bomb ? '💣' : fruits[Math.floor(Math.random() * fruits.length)], bomb, hit: false });
+            }
+            canvas.onpointermove = (e) => {
+                if (!mgLoop.running) return;
+                const r = canvas.getBoundingClientRect();
+                const mx = (e.clientX - r.left) * (canvas.width / r.width);
+                const my = (e.clientY - r.top) * (canvas.height / r.height);
+                items.forEach(it => {
+                    if (!it.hit && Math.hypot(mx - it.x, my - it.y) < 34) {
+                        it.hit = true;
+                        if (it.bomb) { SoundFX.wrong(); finishMiniGame(score, '💥 Bombe touchée !'); }
+                        else { score += 15; document.getElementById('mg-active-score').textContent = score; SoundFX.correct(); }
+                    }
+                });
+            };
+            spawn();
+            function step() {
+                if (!mgLoop.running) return;
+                f++; if (f % 60 === 0) spawn();
+                ctx.fillStyle = '#111326'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                for (let i = items.length - 1; i >= 0; i--) {
+                    const it = items[i]; it.x += it.vx; it.y += it.vy; it.vy += 0.22;
+                    if (!it.hit) { ctx.font = '38px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(it.em, it.x, it.y); }
+                    if (it.y > canvas.height + 40) {
+                        if (!it.hit && !it.bomb) { lives--; if (lives <= 0) { finishMiniGame(score, '🍉 Fruits manqués !'); return; } }
+                        items.splice(i, 1);
+                    }
+                }
+                mgLoop.raf = requestAnimationFrame(step);
+            }
+            step();
+        }
+
+        function startFlappyMini(canvas) {
+            const ctx = canvas.getContext('2d');
+            let bird = { x: 120, y: 190, vy: 0 }, pipes = [], score = 0, f = 0;
+            const jump = () => { if (mgLoop.running) { bird.vy = -6.2; SoundFX.click(); } };
+            canvas.onpointerdown = jump; mgLoop.ctrl = jump;
+            function step() {
+                if (!mgLoop.running) return;
+                f++; bird.vy += 0.34; bird.y += bird.vy;
+                if (f % 95 === 0) { const top = 40 + Math.random() * 140; pipes.push({ x: canvas.width, top, gap: 120, ok: false }); }
+                ctx.fillStyle = '#0f1c38'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                for (let i = pipes.length - 1; i >= 0; i--) {
+                    const p = pipes[i]; p.x -= 3.2;
+                    ctx.fillStyle = '#10b981'; ctx.fillRect(p.x, 0, 48, p.top); ctx.fillRect(p.x, p.top + p.gap, 48, canvas.height);
+                    if (bird.x + 15 > p.x && bird.x - 15 < p.x + 48 && (bird.y - 15 < p.top || bird.y + 15 > p.top + p.gap)) { finishMiniGame(score, '🐦 Touché !'); return; }
+                    if (!p.ok && p.x + 48 < bird.x) { p.ok = true; score += 20; document.getElementById('mg-active-score').textContent = score; SoundFX.correct(); }
+                    if (p.x < -50) pipes.splice(i, 1);
+                }
+                if (bird.y < 0 || bird.y > canvas.height) { finishMiniGame(score, '🐦 Hors piste !'); return; }
+                ctx.font = '30px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🦁', bird.x, bird.y);
+                mgLoop.raf = requestAnimationFrame(step);
+            }
+            step();
+        }
+
+        function startSnakeMini(canvas) {
+            const ctx = canvas.getContext('2d'), sz = 20;
+            const cols = Math.floor(canvas.width / sz), rows = Math.floor(canvas.height / sz);
+            let snake = [{ x: 8, y: 8 }], dir = { x: 1, y: 0 }, food = { x: 15, y: 8 }, score = 0;
+            mgLoop.ctrl = (d) => {
+                if (d === 'UP' && dir.y !== 1) dir = { x: 0, y: -1 };
+                if (d === 'DOWN' && dir.y !== -1) dir = { x: 0, y: 1 };
+                if (d === 'LEFT' && dir.x !== 1) dir = { x: -1, y: 0 };
+                if (d === 'RIGHT' && dir.x !== -1) dir = { x: 1, y: 0 };
+            };
+            mgLoop.timer = setInterval(() => {
+                if (!mgLoop.running) return;
+                const h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+                if (h.x < 0 || h.x >= cols || h.y < 0 || h.y >= rows || snake.some(s => s.x === h.x && s.y === h.y)) { finishMiniGame(score, '🐍 Collision !'); return; }
+                snake.unshift(h);
+                if (h.x === food.x && h.y === food.y) {
+                    score += 20; document.getElementById('mg-active-score').textContent = score; SoundFX.correct();
+                    food = { x: Math.floor(Math.random() * cols), y: Math.floor(Math.random() * rows) };
+                } else snake.pop();
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🍎', food.x * sz + 10, food.y * sz + 15);
+                snake.forEach((s, i) => { ctx.fillStyle = i === 0 ? '#34d399' : '#10b981'; ctx.fillRect(s.x * sz + 1, s.y * sz + 1, sz - 2, sz - 2); });
+            }, 120);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (mgLoop.running) {
+                if (['ArrowUp', 'w', 'W'].includes(e.key)) { e.preventDefault(); mgControl('UP'); }
+                if (['ArrowDown', 's', 'S'].includes(e.key)) { e.preventDefault(); mgControl('DOWN'); }
+                if (['ArrowLeft', 'a', 'A'].includes(e.key)) { e.preventDefault(); mgControl('LEFT'); }
+                if (['ArrowRight', 'd', 'D'].includes(e.key)) { e.preventDefault(); mgControl('RIGHT'); }
+                if (e.key === ' ') { e.preventDefault(); mgControl('SPACE'); }
+                return;
+            }
+            if (!document.getElementById('screen-game').classList.contains('hidden')) {
+                if (!state.isAnswered && ['1', '2', '3', '4'].includes(e.key)) handleAnswer(parseInt(e.key, 10) - 1);
+                else if (state.isAnswered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextQuestion(); }
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (!isGuestSession && currentAccountKey) markAccountOnline(currentAccountKey, false);
+        });
+
+        window.onload = () => {
+            seedDemoAccounts();
+            setAuthMode('login');
+            try {
+                const rawSess = sessionStorage.getItem(SESSION_KEY);
+                if (rawSess) {
+                    const sess = JSON.parse(rawSess);
+                    if (sess?.type === 'account' && sess.key) {
+                        const db = readAccountsDB();
+                        if (db[sess.key]) {
+                            activateSessionForAccount(sess.key, db[sess.key]);
+                            return;
+                        }
+                    } else if (sess?.type === 'guest') {
+                        enterGuestMode();
+                    }
+                }
+            } catch (_) {}
+        };
+    </script>
+</body>
+</html>
